@@ -73,7 +73,3 @@ $modversion['blocks'][2]['description'] = _LCX_MI_INC_DESC;
 $modversion['blocks'][2]['show_func'] = "b_logcounterx_inc_counter";
 $modversion['blocks'][2]['options'] = '';
 
-// keeping block's options when module is updated
-if (!empty($_POST['fct']) && !empty($_POST['op']) && $_POST['fct'] == 'modulesadmin' && $_POST['op'] == 'update_ok' && $_POST['dirname'] == $modversion['dirname']) {
-    include dirname(__FILE__) . "/include/onupdate.inc.php";
-}

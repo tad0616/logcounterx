@@ -16,14 +16,7 @@ print	'
 <tr><td class="head" style="padding:8pt;"><a href="uaos.php">'._LCX_ADM_BROS_NAME.'</a></td>
 <td class="odd">'._LCX_ADM_BROS_DESC.'</td></tr>
 <tr><td class="head" style="padding:8pt;"><a href="qwords.php">'._LCX_ADM_QWORDS_NAME.'</a></td>
-<td class="odd">'._LCX_ADM_QWORDS_DESC.'</td></tr>
-<tr><td class="head" style="padding:8pt;"><a href="db_check.php">'._LCX_ADM_DBCHECK.'</a></td>
-<td class="odd">'._LCX_ADM_DBCHECK_DESC.'</td></tr>';
-if (!defined('XOOPS_CUBE_LEGACY')) {
-print	'
-<tr><td class="head" style="padding:8pt;"><a href="myblocksadmin.php">'._LCX_ADM_BLOCKSADMIN.'</a></td>
-<td class="odd">'._LCX_ADM_BLOCKSADMIN_DESC.'</td></tr>';
-}
+<td class="odd">'._LCX_ADM_QWORDS_DESC.'</td></tr>';
 print '
 </table>
 ';

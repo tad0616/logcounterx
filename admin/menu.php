@@ -51,12 +51,6 @@ $adminmenu[$i]['desc'] = _LCX_MI_QWORDSLIST ;
 $adminmenu[$i]['icon'] = "images/admin/qwords.png";
 
 $i++;
-$adminmenu[$i]['title'] = _LCX_MI_DBCHECK;
-$adminmenu[$i]['link'] = "admin/db_check.php";
-$adminmenu[$i]['desc'] = _LCX_MI_DBCHECK ;
-$adminmenu[$i]['icon'] = "images/admin/db_check.png";
-
-$i++;
 $adminmenu[$i]['title'] = _MI_TAD_ADMIN_ABOUT;
 $adminmenu[$i]['link'] = 'admin/about.php';
 $adminmenu[$i]['desc'] = _MI_TAD_ADMIN_ABOUT_DESC;
