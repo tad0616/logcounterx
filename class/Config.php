@@ -191,13 +191,13 @@ class Config
         return 0 != $xoopsDB->getRowsNum($res);
     }
 
-    // 補上缺少的設定鍵，不覆蓋既有值
-    public static function fillDefaults(): void
+    // 補上缺少的設定鍵，不覆蓋既有值；$withIgnore = false 時略過忽略清單（升級用）
+    public static function fillDefaults(bool $withIgnore = true): void
     {
         global $xoopsDB;
         $conf = self::all();
         foreach (self::DEFAULTS as $name => $value) {
-            if (isset($conf[$name])) {
+            if (isset($conf[$name]) || (!$withIgnore && in_array($name, self::IGNORE_KEYS, true))) {
                 continue;
             }
             $sql = 'INSERT INTO ' . Tools::table('cfg') . " (cfgname, cfgvalue) VALUES ('{$name}', '{$value}')";

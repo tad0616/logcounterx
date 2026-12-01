@@ -323,8 +323,7 @@ class Report
         for ($i = 0; $i < 24; $i++) {
             $data[$i]['Percent'] = round($data[$i]['Count'] * 100 / $sum);
             $data[$i]['Width'] = ceil($width * $data[$i]['Count'] / $max);
-            // 3.0 版即以總數計算 RobotWidth，樣板未使用
-            $data[$i]['RobotWidth'] = ceil($width * $data[$i]['Count'] / $max);
+            $data[$i]['RobotWidth'] = ceil($width * $data[$i]['Robot'] / $max);
             $data[$i]['NoRobotWidth'] = ceil($width * ($data[$i]['Count'] - $data[$i]['Robot']) / $max);
         }
         return $data;

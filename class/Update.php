@@ -88,7 +88,8 @@ class Update
             $cfg = Tools::table('cfg');
             // 空值列在 3.0 版升級時會被刪掉重建，維持相同處理後補齊預設值
             self::exec("DELETE FROM $cfg WHERE cfgvalue = ''");
-            Config::fillDefaults();
+            // 升級不補忽略清單：管理員刪光的清單不應被預設值補回
+            Config::fillDefaults(false);
 
             self::removeObsoleteFiles();
             self::removeObsoleteTemplates();

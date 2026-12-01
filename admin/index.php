@@ -9,12 +9,17 @@ require_once __DIR__ . '/header.php';
 
 $op = Request::getString('op');
 
+// 寫入型 op 限 POST 並驗 token
+$writeOps = ['delete_attack_log'];
+if (in_array($op, $writeOps, true)) {
+    if ('POST' !== Request::getMethod()) {
+        redirect_header('index.php', 3, _NOPERM);
+    }
+    Utility::xoops_security_check();
+}
+
 switch ($op) {
     case 'delete_attack_log':
-        if ('POST' !== Request::getMethod()) {
-            redirect_header('index.php', 3, _NOPERM);
-        }
-        Utility::xoops_security_check();
         Log::deleteAttackLog();
         header('location: index.php');
         exit;

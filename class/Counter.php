@@ -97,7 +97,8 @@ class Counter
             $RobotCount = 0;
         }
 
-        self::exec('INSERT INTO ' . $ipTable . " (accip, acctime) VALUES ('$slashedRH', $NowTime)");
+        // IGNORE：同一 IP 兩個請求同時首次造訪時，第二個不因主鍵重複中止整個計數
+        self::exec('INSERT IGNORE INTO ' . $ipTable . " (accip, acctime) VALUES ('$slashedRH', $NowTime)");
 
         if (0 != $CountUp) {
             // ponytail: 不在每次計數清區塊快取（每頁多一次查詢加快取目錄掃描）；區塊設了快取時間就依該時間更新，後台存檔時才清
@@ -134,8 +135,10 @@ class Counter
         // 記錄量超過上限 1.1 倍時，依累計數刪掉舊記錄
         $row = $xoopsDB->fetchRow(self::select('SELECT MAX(acccnt), COUNT(recid) FROM ' . $logTable));
         [$Max, $CNT] = $row ?: [0, 0];
-        if ($CNT > ((int) ($CONF['LOG_LIMIT'] ?? 0) * 1.1)) {
-            self::exec('DELETE FROM ' . $logTable . ' WHERE acccnt < ' . ((int) $Max - (int) ($CONF['LOG_LIMIT'] ?? 0)));
+        // LOG_LIMIT <= 0 視為不限制（同 Log::trim()）
+        $limit = (int) ($CONF['LOG_LIMIT'] ?? 0);
+        if ($limit > 0 && $CNT > $limit * 1.1) {
+            self::exec('DELETE FROM ' . $logTable . ' WHERE acccnt < ' . ((int) $Max - $limit));
         }
     }
 
@@ -216,7 +219,7 @@ class Counter
         $base = XOOPS_ROOT_PATH . '/modules/logcounterx/images/';
         $imgDir = $CONF['IMG_DIR'] ?? '';
         $imagedir = '';
-        if ('' != $imgDir && preg_match('/^[a-zA-Z_\-]*$/', $imgDir) && file_exists($base . $imgDir . '/0.gif')) {
+        if ('' != $imgDir && Config::validImageDir($imgDir)) {
             $imagedir = $imgDir . '/';
         }
         if (file_exists($base . $xoopsConfig['theme_set'] . '/0.gif')) {
