@@ -95,9 +95,10 @@ function lcx_qu2qw($query = '', $refhost = '') {
 	$qw = preg_replace("/[\\0-\\31]/", "", $qw);
 	if (extension_loaded('mbstring') && (defined('_CHARSET'))) {
 		//$mbdoarray = array($mbdo, mb_detect_order());
-		$myEncoding = mb_detect_encoding($qw, $mbdo);
+		// 編碼名取自 Referer 的 ie/ei 參數；PHP 8 對無效編碼或偵測失敗會丟 ValueError
+		try { $myEncoding = mb_detect_encoding($qw, $mbdo); } catch (\ValueError $e) { $myEncoding = false; }
 		//if ($myEncoding == mb_detect_encoding($qw, $mbdo)) {
-			if ($myEncoding != _CHARSET) { $qw = mb_convert_encoding($qw, _CHARSET, $myEncoding); }
+			if (($myEncoding !== false) && ($myEncoding != _CHARSET)) { $qw = mb_convert_encoding($qw, _CHARSET, $myEncoding); }
 			// $qw = mb_convert_encoding($qw, _CHARSET, 'auto');
 		//}
 		if (function_exists('mb_convert_kana')) { $qw = mb_convert_kana($qw, 'asKV', _CHARSET); }

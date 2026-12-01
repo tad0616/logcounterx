@@ -212,7 +212,7 @@ function lcx_ua2br($agent = '') {
 	if (preg_match('/Safari.[0-9\.]*/i',		$agent, $a)) { return str_replace('/', ' ', $a[0]); }
 //	if (preg_match('/SeaMonkey',			$agent, $a)) { return str_replace('/', ' ', $a[0]); }
 	if (preg_match('/Shiira.[0-9\.]*/i',		$agent, $a)) { return str_replace('/', ' ', $a[0]); }
-	if (preg_match('/Sleipnir',			$agent, $a)) { return str_replace('/', ' ', $a[0]); }
+	if (preg_match('/Sleipnir/',			$agent, $a)) { return str_replace('/', ' ', $a[0]); }
 	if (preg_match('/Sylera.[0-9\.]*/i',		$agent, $a)) { return str_replace('/', ' ', $a[0]); }
 //	if (preg_match('/toolbar',			$agent, $a)) { return str_replace('/', ' ', $a[0]); }
 	if (preg_match('/TulipChain.[0-9\.]*/i',	$agent, $a)) { return str_replace('/', ' ', $a[0]); }
@@ -269,6 +269,7 @@ function lcx_LogEval($OPTION = '') {
 			list($RefURL, $Query) = explode('?', $dat['referer'], 2);
 			$QWord =	addslashes(lcx_qu2qw($Query, $RefURL));
 			$RefURL =	addslashes($RefURL);
+			$Query =	$xoopsDB->escape($Query);	// 來自訪客 Referer，未跳脫即二階 SQL 注入
 		} else {
 			$RefURL =	$dat['referer'];
 			$Query =	'';

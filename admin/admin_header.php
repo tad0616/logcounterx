@@ -1,6 +1,13 @@
 <?php
 include_once '../../../include/cp_header.php';
 
+//	CSRF：本模組自寫表單的頁面，POST 一律驗 XOOPS token（區塊管理頁另用 GTicket，不在此列）
+$lcxTokenPages = array('genadm.php', 'repadm.php', 'logadm.php', 'imgslct.php', 'db_check.php', 'main.php');
+if (($_SERVER['REQUEST_METHOD'] === 'POST') && in_array(basename($_SERVER['SCRIPT_NAME']), $lcxTokenPages, true)
+	&& !$GLOBALS['xoopsSecurity']->check()) {
+	redirect_header(basename($_SERVER['SCRIPT_NAME']), 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+}
+
 if (file_exists("../language/{$xoopsConfig['language']}/modinfo.php")) {
 	include_once "../language/{$xoopsConfig['language']}/modinfo.php";
 } else {

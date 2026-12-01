@@ -55,7 +55,7 @@ if ($USE_IMGORCHR == 1) {
 
 print	'
 &nbsp;&nbsp;<input type="submit" value="'._SELECT.'">
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td></tr>
 ';
 
@@ -67,7 +67,7 @@ if ($USE_IMGORCHR == 1) {
 		'&lt;SPAN style=&quot;<input type="text" name="stylecode" value="'.$USE_CHR_STYLE.'" size="60" />'.
 		'&quot;&gt;<br />'.
 		'<input type="submit" value="'._SUBMIT.'" />'.
-		'</form>'.
+		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>'.
 		'</td>'.
 		'</tr>';
 } else {
@@ -97,7 +97,7 @@ if ($USE_IMGORCHR == 1) {
 		'<img src="'.$imgurl.'8.gif" border="0" alt="8" />'.
 		'<img src="'.$imgurl.'9.gif" border="0" alt="9" />'.
 		'<input type="hidden" name="imgdir" value="" />'.
-		'</form>'.
+		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>'.
 		'</td>'.
 		'</tr>';
 	if ($dh = opendir($imgdir0)) {
@@ -133,7 +133,7 @@ if ($USE_IMGORCHR == 1) {
 						'<img src="'.$imgurl.$nam.'/8.gif" border="0" alt="8"'.$imageattr.'/>'.
 						'<img src="'.$imgurl.$nam.'/9.gif" border="0" alt="9"'.$imageattr.'/>'.
 						'<input type="hidden" name="imgdir" value="'.$nam.'" />'.
-						'</form>'.
+						''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>'.
 						'</td>'.
 						'</tr>';
 				}

@@ -1,4 +1,4 @@
-<?php
+<?php // xoops-lint-ignore  POST token 已於 admin_header.php 集中驗證（$lcxTokenPages）
 include_once "admin_header.php";
 
 $MyPrefix = $xoopsDB->prefix('');
@@ -42,7 +42,7 @@ while ($t = $xoopsDB->fetchArray($res)) {
 	}
 }
 print	'<tr><td colspan="2"><input type="hidden" name="op" value="OPTIMIZE" /><input type="submit" value="OPTIMIZE" />'.
-	'<td colspan="5">'._LCX_ADM_CHKDB_OPTIMIZE_DESC.'</form></td></tr>';
+	'<td colspan="5">'._LCX_ADM_CHKDB_OPTIMIZE_DESC.''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form></td></tr>';
 print	'</table>';
 
 xoops_cp_footer();

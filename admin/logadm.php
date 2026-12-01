@@ -20,7 +20,7 @@ if (isset($_POST['command'])) {
 		if ($CONF['TIME_OFFSET'] != intval($_POST['TIME_OFFSET'])) {
 			$CONF['TIME_OFFSET'] = intval($_POST['TIME_OFFSET']);
 			$sql = "UPDATE " . $xoopsDB->prefix("logcounterx_cfg") .
-			       " SET cfgvalue = '${CONF['TIME_OFFSET']}' WHERE cfgname = 'TIME_OFFSET'";
+			       " SET cfgvalue = '{$CONF['TIME_OFFSET']}' WHERE cfgname = 'TIME_OFFSET'";
 			$res = $xoopsDB->query($sql);
 			$sql = "DELETE FROM ".$xoopsDB->prefix("logcounterx_ip");
 			$res = $xoopsDB->query($sql);
@@ -31,7 +31,7 @@ if (isset($_POST['command'])) {
 	if ($_POST['command'] == 'REPROBOT') {
 		$CONF['REP_ROBOT'] = intval($_POST['REP_ROBOT']);
 		$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg").
-		       " SET cfgvalue = '${CONF['REP_ROBOT']}' WHERE cfgname = 'REP_ROBOT'";
+		       " SET cfgvalue = '{$CONF['REP_ROBOT']}' WHERE cfgname = 'REP_ROBOT'";
 		$res = $xoopsDB->query($sql);
 	}
 	if (($_POST['command'] == 'ADDIP') && ($_POST['addr'] != '')) {
@@ -74,7 +74,7 @@ if (isset($_POST['command'])) {
 		foreach (array('NO_ROBOT_COUNT', 'NO_HOST_COUNT', 'USE_GET_HOST', 'USER_COOKIE') as $key) {
 			if (isset($_POST[$key]) && ($_POST[$key] != $CONF[$key])) {
 				$CONF[$key] = intval($_POST[$key]);
-				$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '${CONF[$key]}'".
+				$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '{$CONF[$key]}'".
 				       " WHERE cfgname = '$key'";
 				$res = $xoopsDB->query($sql);
 			}
@@ -100,7 +100,7 @@ print '
 <input type="hidden" name="command" value="RESETCOUNT" />
 <input type="submit" value="'._SUBMIT.'" name="save" /><br />
 '.intval($AccCnt).'  '._LCX_ADM_LOGCOUNT_TITLE.'
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td>
 </tr>';
 
@@ -118,7 +118,7 @@ print '
 <input type="submit" value="'._SUBMIT.'" name="save" /><br />
 '._LCX_ADM_TIMEOFFSET_SVTM.date('Y-m-d H:i:s', time()).'<br />
 '._LCX_ADM_TIMEOFFSET_ADTM.date('Y-m-d H:i:s', time() + $CONF['TIME_OFFSET'] * 60 * 60).'
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td>
 </tr>';
 
@@ -139,7 +139,7 @@ print '
 <input type="submit" value="'._SUBMIT.'" name="save" /><br />
 </td>
 </tr>
-</form>';
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>';
 
 //	form - Report ROBOT
 print '
@@ -155,7 +155,7 @@ print '
 <input type="radio" name="REP_ROBOT" value="2"'.(($CONF['REP_ROBOT'] == 2) ? ' style="background-color:#00FF00;" checked="checked"' : '').' />'._LCX_ADM_REPORTING_ROBOT.'
 <input type="hidden" name="command" value="REPROBOT" /><br /><br />
 <input type="submit" value="'._SUBMIT.'" name="save" />
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td>
 </tr>';
 
@@ -171,7 +171,7 @@ print '
 <input type="text" size="60" name="addr" />
 <input type="hidden" name="command" value="ADDIP" />
 <input type="submit" value="'._ADD.'" name="save" />
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td>
 </tr>';
 
@@ -188,7 +188,7 @@ if ($xoopsDB->getrowsNum($xoopsDB->query($sql)) == 0) {
 		'<input type="hidden" name="command" value="ADDIP">'.
 		'<input type="submit" value="'._LCX_ADM_YOURHOST_ADD.'">'.
 		'</td>'.
-		'</form>';
+		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>';
 } else {
 	print '<td class="even">'.htmlspecialchars($_SERVER['REMOTE_HOST']).'</td>';
 }
@@ -214,7 +214,7 @@ if (($xoopsDB->getrowsNum($res)) > 0) {
 		'<input type="hidden" name="count" value="'.$i.'" />'.
 		'<input type="hidden" name="command" value="DELETEIP" />'.
 		'<input type="submit" name="save" value="'._DELETE.'" />'.
-		'</form></td></tr>';
+		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form></td></tr>';
 }
 
 //	form - Add Igonre Referer
@@ -229,7 +229,7 @@ print '
 <input type="text" size="60" name="referer" />
 <input type="hidden" name="command" value="ADDREF" />
 <input type="submit" value="'._ADD.'" name="save" />
-</form>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>
 </td>
 </tr>';
 
@@ -254,7 +254,7 @@ if (($xoopsDB->getrowsNum($res)) > 0) {
 		'<input type="hidden" name="count" value="'.$i.'" />'.
 		'<input type="hidden" name="command" value="DELETEREF" />'.
 		'<input type="submit" name="save" value="'._DELETE.'" />'.
-		'</form></td></tr>';
+		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form></td></tr>';
 }
 
 print '</table>';

@@ -11,12 +11,10 @@ function b_logcounterx_inc_counter() {
 		$query = urldecode($_SERVER['QUERY_STRING']);
 		if (preg_match('/(<script|javascript:|vbscript:|about:| xoops_")/i', str_replace(chr(0), '', $query))) {
 			$LogFile = XOOPS_CACHE_PATH.'/logcounterx_'.md5(XOOPS_URL.XOOPS_ROOT_PATH.$xoopsDB->prefix('')).'.txt';
+			// ponytail: 只保留最新 64KB，避免訪客灌爆檔案；需要完整歷史時改成輪替檔
 			$OldLog = '';
 			if (file_exists($LogFile)) {
-				if ($fp = fopen($LogFile, 'r')) {
-					while(!feof($fp)) { $OldLog .= fgets($fp, 4096); }
-					fclose($fp);
-				}
+				$OldLog = (string) file_get_contents($LogFile, false, null, 0, 65536);
 			}
 			$LogText = "".date('Y-m-d H:i:s', time())."\t".$_SERVER['HTTP_REFERER']."\t".$_SERVER['REMOTE_HOST']."\t".$_SERVER['PATH_INFO'].'?'.$_SERVER['QUERY_STRING']."\n";
 			if ($fp = fopen($LogFile, 'w')) {

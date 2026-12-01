@@ -24,7 +24,7 @@ foreach ($myblocks as $block) {
 		foreach ($groups as $group) {
 			$gid = $group->getVar('groupid');
 			$sql = "SELECT gperm_name FROM ".$xoopsDB->prefix('group_permission').
-			       " WHERE (gperm_itemid = $bid) AND (gperm_modid = 1) AND (gperm_groupid = $groupid)";
+			       " WHERE (gperm_itemid = $bid) AND (gperm_modid = 1) AND (gperm_groupid = $gid)";
 			$res = $xoopsDB->query($sql);
 			if ($xoopsDB->getrowsNum($res) == 0) {
 				$xoopsDB->queryF("INSERT INTO ".$xoopsDB->prefix('group_permission').

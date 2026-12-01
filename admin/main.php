@@ -48,9 +48,8 @@ if (file_exists($LogFile)) {
 	}
 	print '<tr><td colspan="4" align="right">';
 	print '<form action="./main.php" method="post" style="margin:0;">';
-	print '<input type="hidden" name="filename" value="'.$LogFile.'" />';
 	print '<input type="hidden" name="op" value="DelAtkLog" />';
-	print '<input type="submit" value="Delete Attack Check Log File" /></form>';
+	print '<input type="submit" value="Delete Attack Check Log File" />'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>';
 	print '</td></tr></table>';
 }
 

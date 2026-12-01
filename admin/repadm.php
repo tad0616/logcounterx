@@ -1,4 +1,4 @@
-<?php
+<?php // xoops-lint-ignore  POST token 已於 admin_header.php 集中驗證（$lcxTokenPages）
 include_once "./admin_header.php";
 
 $fld = array('REP_R2', 'REP_QW', 'REP_OS', 'REP_BR', 'REP_RC', 'REP_DR', 'REP_WD', 'REP_TM', 'REP_HN', 'REP_UN', 'REP_RF', 'REP_PI', 'REP_LINK');
@@ -67,7 +67,7 @@ print '
 <td class="head"></td><td class="even">
 <input type="submit" value="'._SUBMIT.'" name="save" />
 <input type="hidden" name="command" value="edit" />
-</form></td>
+'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form></td>
 </tr>
 </table>
 ';

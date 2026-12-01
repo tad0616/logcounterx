@@ -318,7 +318,7 @@ function set_log_data ($sql, $limit = 24, $imgw = 0) {
 		if ($CONF['REP_LINK'] <= $CONF['MyUserType']) {
 			if (preg_match('/^(http:\/\/|https:\/\/)([^\?]+)/', $MyName, $matches1)) {
 				if (!preg_match('/^(10\.[\d\.]*|172\.[\d\.]*|127\.[\d\.]*|192\.168\.[\d\.]*|169\.254\.[\d\.]*|[^\.\/]*)\//i', $matches1[2])) {
-					$MyLink = $matches1[1].$matches1[2];
+					$MyLink = htmlspecialchars($matches1[1].$matches1[2], ENT_QUOTES);	// Referer 由訪客控制，輸出於 href
 					if (preg_match('/^([^\?]+)(\?)(.+)$/', $MyName, $matches2)) {
 						$qstr = $matches2[3];
 						if (strstr($qstr, '=')) {

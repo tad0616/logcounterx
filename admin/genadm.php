@@ -1,4 +1,4 @@
-<?php
+<?php // xoops-lint-ignore  POST token 已於 admin_header.php 集中驗證（$lcxTokenPages）
 include_once "admin_header.php";
 
 $DataForConfig = array('SHOW_DAY','SHOW_YESTERDAY','SHOW_WEEK','SHOW_MONTH','SHOW_AVE','MAX_WIDTH','IP_INTERVAL','LOG_LIMIT');
@@ -7,7 +7,7 @@ foreach ($DataForConfig as $key) {
 	if (!preg_match('/^[A-Za-z0-9\-_]+$/', $key)) { exit(); }
 	if (isset($_POST[$key]) && ($_POST[$key] != $CONF[$key])) {
 		$CONF[$key] = intval($_POST[$key]);
-		$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '${CONF[$key]}' WHERE cfgname = '$key'";
+		$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '{$CONF[$key]}' WHERE cfgname = '$key'";
 		$res = $xoopsDB->queryF($sql);
 	}
 }
@@ -25,7 +25,7 @@ print_input_area ('IP_INTERVAL',	$CONF['IP_INTERVAL'],	_LCX_ADM_IPIT_NAME,	_LCX_
 print_input_area ('LOG_LIMIT',		$CONF['LOG_LIMIT'],	_LCX_ADM_LOGLIM_NAME,	_LCX_ADM_LOGLIM_DESC,	'text');
 
 print	'<tr valign="top" align="left"><td class="head">&nbsp;</td>'.
-        '<td class="even"><input type="submit" value="'. _SUBMIT.'" /></form></td></tr>'.
+        '<td class="even"><input type="submit" value="'. _SUBMIT.'" />'.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form></td></tr>'.
         '</table>';
 
 include_once "admin_footer.php";
