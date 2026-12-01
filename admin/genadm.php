@@ -4,11 +4,9 @@ include_once "admin_header.php";
 $DataForConfig = array('SHOW_DAY','SHOW_YESTERDAY','SHOW_WEEK','SHOW_MONTH','SHOW_AVE','MAX_WIDTH','IP_INTERVAL','LOG_LIMIT');
 
 foreach ($DataForConfig as $key) {
-	if (!preg_match('/^[A-Za-z0-9\-_]+$/', $key)) { exit(); }
 	if (isset($_POST[$key]) && ($_POST[$key] != $CONF[$key])) {
 		$CONF[$key] = intval($_POST[$key]);
-		$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '{$CONF[$key]}' WHERE cfgname = '$key'";
-		$res = $xoopsDB->queryF($sql);
+		XoopsModules\Logcounterx\Config::set($key, $CONF[$key]);
 	}
 }
 

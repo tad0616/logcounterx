@@ -35,9 +35,9 @@ $modversion['license'] = "GPL";
 $modversion['official'] = 0;
 $modversion['image'] = "images/logo.png";
 $modversion['dirname'] = "logcounterx";
-$modversion['onInstall'] = 'admin/lcx_install.php';
-$modversion['onUninstall'] = 'admin/lcx_uninstall.php';
-$modversion['onUpdate'] = 'admin/lcx_update.php';
+$modversion['onInstall'] = 'include/onInstall.php';
+$modversion['onUninstall'] = 'include/onUninstall.php';
+$modversion['onUpdate'] = 'include/onUpdate.php';
 
 $modversion['templates'][1]['file'] = 'report.html';
 $modversion['templates'][1]['description'] = 'Log Report';

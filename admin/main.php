@@ -1,4 +1,6 @@
 <?php
+use XoopsModules\Logcounterx\Log;
+
 include_once "admin_header.php";
 
 print	'
@@ -22,20 +24,13 @@ print '
 ';
 
 //	Attack Checker Log
-$LogFile = XOOPS_CACHE_PATH.'/logcounterx_'.md5(XOOPS_URL.XOOPS_ROOT_PATH.$xoopsDB->prefix('')).'.txt';
-if (isset($_POST['op']) && ($_POST['op'] == 'DelAtkLog')) { @unlink($LogFile); }
-$OldLog = '';
-if (file_exists($LogFile)) {
-	if ($fp = fopen($LogFile, 'r')) {
-		while(!feof($fp)) { $OldLog .= fgets($fp, 4096); }
-		fclose($fp);
-	}
+if (isset($_POST['op']) && ($_POST['op'] == 'DelAtkLog')) { Log::deleteAttackLog(); }
+$AttackLog = Log::attackLog();
+if ($AttackLog) {
 	print '<br /><table class="outer"><tr><th colspan="4">XSS Attack Checker Log</th></tr>';
 	print '<tr class="head"><td>TIME</td><td>REFERER</td><td>REMOTE HOST</td><td>REQUEST</td></tr>';
 	$C = ' class="odd"';
-	foreach (explode("\n", $OldLog) as $Log) {
-		if (trim($Log) == '') { continue; }
-		$LogData = explode("\t", $Log);
+	foreach ($AttackLog as $LogData) {
 		print '<tr'.$C.'><td>'.mysanitize($LogData[0]).'</td><td>'.mysanitize($LogData[1]).'</td><td>'.mysanitize($LogData[2]).'</td><td>'.mysanitize($LogData[3]).'</td></tr>';
 		$C = (($C == ' class="odd"') ? ' class="even"' : ' class="odd"');
 	}

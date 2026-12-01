@@ -1,6 +1,7 @@
 <?php
+use XoopsModules\Logcounterx\Config;
+
 include_once "./admin_header.php";
-$myts =& MyTextSanitizer::getInstance();
 
 header("Pragma: no-cache");
 
@@ -9,13 +10,10 @@ $imgdir = $imgdir0.'/';
 $imgurl = XOOPS_URL.'/modules/logcounterx/images/';
 
 if (isset($_POST['imgorchr'])) {
-	$USE_IMGORCHR = intval($_POST['imgorchr']);
-	$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg').
-	       " SET cfgvalue = '".$USE_IMGORCHR."' WHERE cfgname = 'USE_IMGORCHR'";
-	$xoopsDB->query($sql);
+	$CONF['USE_IMGORCHR'] = intval($_POST['imgorchr']);
+	Config::set('USE_IMGORCHR', $CONF['USE_IMGORCHR']);
 }
-$sql = "SELECT cfgvalue FROM ".$xoopsDB->prefix('logcounterx_cfg')." WHERE cfgname = 'USE_IMGORCHR'";
-list($USE_IMGORCHR) = $xoopsDB->fetchRow($xoopsDB->query($sql));
+$USE_IMGORCHR = $CONF['USE_IMGORCHR'] ?? 0;
 
 if (isset($_POST['imgdir']) && preg_match('/^[a-zA-Z0-9_\-]+$/', $_POST['imgdir'])) {
 	$newdir = $_POST['imgdir'];
@@ -24,19 +22,16 @@ if (isset($_POST['imgdir']) && preg_match('/^[a-zA-Z0-9_\-]+$/', $_POST['imgdir'
 		if (!file_exists($imgdir.$newdir."/$i.gif")) { $imgdirchk = false; break; }
 	}
 	if ($imgdirchk) {
-		$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '$newdir' WHERE cfgname = 'IMG_DIR'";
-		$xoopsDB->query($sql);
+		Config::set('IMG_DIR', $newdir);
 		$CONF['IMG_DIR'] = $newdir;
 	}
 }
 
 if (isset($_POST['stylecode'])) {
-	$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg').
-	       " SET cfgvalue = '".addslashes($myts->stripSlashesGPC($_POST['stylecode']))."' WHERE cfgname = 'USE_CHR_STYLE'";
-	$res = $xoopsDB->query($sql);
+	$CONF['USE_CHR_STYLE'] = (string) $_POST['stylecode'];
+	Config::set('USE_CHR_STYLE', $CONF['USE_CHR_STYLE']);
 }
-$sql = "SELECT cfgvalue FROM ".$xoopsDB->prefix('logcounterx_cfg')." WHERE cfgname = 'USE_CHR_STYLE'";
-list($USE_CHR_STYLE) = $xoopsDB->fetchRow($xoopsDB->query($sql));
+$USE_CHR_STYLE = $CONF['USE_CHR_STYLE'] ?? '';
 
 print	'<table class="outer" cellSpacing="1" width="100%">'.
 	'<tr><th colspan="2">'._LCX_ADM_IMGSLCT.'</th></tr>'.
@@ -63,8 +58,8 @@ if ($USE_IMGORCHR == 1) {
 	print	'<tr valign="top" align="left">'.
 		'<td class="head">'._LCX_ADM_STYLE.'</td>'.
 		'<form action="imgslct.php" method="post" style="margin-bottom:0;">'.
-		'<td class="odd"><span style="'.$USE_CHR_STYLE.'">0123456789</span><br />'.
-		'&lt;SPAN style=&quot;<input type="text" name="stylecode" value="'.$USE_CHR_STYLE.'" size="60" />'.
+		'<td class="odd"><span style="'.htmlspecialchars($USE_CHR_STYLE).'">0123456789</span><br />'.
+		'&lt;SPAN style=&quot;<input type="text" name="stylecode" value="'.htmlspecialchars($USE_CHR_STYLE).'" size="60" />'.
 		'&quot;&gt;<br />'.
 		'<input type="submit" value="'._SUBMIT.'" />'.
 		''.$GLOBALS['xoopsSecurity']->getTokenHTML().'</form>'.

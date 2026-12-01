@@ -136,7 +136,7 @@ modules/logcounterx/
 ### 5.5 安裝 / 升級（`Update`）
 - `install()`：建總計列、24 小時列、預設設定；設定計數觸發區塊顯示於所有頁面（現行 `lcx_install.php` 行為）。
 - `update()`：
-  1. 補齊缺少的設定鍵（不覆蓋既有值），修正 `REP_ROWLIMIT_USER` → `REP_ROWLIMIT_USR`。
+  1. 補齊缺少的設定鍵（不覆蓋既有值）。（3.0 版寫入 `REP_ROWLIMIT_USER` 的 `UPDATE` 從未命中任何列，無舊資料需轉換。）
   2. 刪除舊樣板紀錄（`report.html`、`logcounterx_adm_main.html`、`lcx_block_display.html`）及 `templates_c` 快取。
   3. 刪除已移除的舊檔（第 2 階段刪掉的檔案若仍留在站上，避免被直接存取）。
   4. 保留 2.3／2.6 版的歷史遷移判斷，但 `$prev_version` 先正規化（2.7.4 可能傳入 `3.0.0-Stable` 字串）。
@@ -150,7 +150,7 @@ modules/logcounterx/
 3. 寫入型 op：POST + `Utility::xoops_security_check()`，結尾 `header('location: …'); exit;`；顯示型 op 結尾 `break`。
 4. Class 不 `echo`，只 `$xoopsTpl->assign()`；入口檔不寫 SQL。
 5. 介面文字一律語系常數；沿用既有 `_LCX_*` 常數名，新增常數同前綴。
-6. 每個查詢檢查回傳值；`fetchRow` 迴圈改 `while (false !== ($row = …))`，避免 PHP 8.5 `list()` 警告。
+6. 每個查詢檢查回傳值；`fetchRow` 迴圈改 `while ($row = $xoopsDB->fetchRow($res))`，避免 PHP 8.5 `list()` 警告（不可寫 `false !==`：2.5.11 讀完回傳 `null`，會無窮迴圈）。
 7. `blocks/count_up.php` 的改動須附新舊行為對照驗證，任何錯誤不得中斷頁面。
 
 ---

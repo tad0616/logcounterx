@@ -1,7 +1,14 @@
 <?php
 include_once	("../../../mainfile.php");
 include_once	(XOOPS_ROOT_PATH."/class/xoopsmodule.php");
-include_once	("../include/functions.php");
+if (!class_exists('XoopsModules\Logcounterx\Log')) {
+	require XOOPS_ROOT_PATH . '/modules/logcounterx/preloads/autoloader.php';
+}
+if (!class_exists('XoopsModules\Tadtools\Utility')) {
+	require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+use XoopsModules\Logcounterx\Config;
+use XoopsModules\Logcounterx\Log;
 
 //	Check Permission
 if ($xoopsUser) {
@@ -24,15 +31,12 @@ $PageNum	= (isset($_GET['page']) ? intval($_GET['page']) + 1 : 0);
 
 //	First Step
 if (($RecID == 0) || ($PageNum == 0)) {
-	$sql = "SELECT MIN(recid), MAX(recid), COUNT(recid) FROM ".$xoopsDB->prefix("logcounterx_log");
-	$res = $xoopsDB->query($sql);
-	list($MinRecID, $MaxRecID, $TotalRecNum) = $xoopsDB->fetchRow($res);
+	list($MinRecID, $MaxRecID, $TotalRecNum) = Log::range();
 	if ($TotalRecNum == 0) {
 		redirect_header(XOOPS_URL."/modules/logcounterx/admin/index.php", 3, 'End Of Job');
 		exit();
 	}
-	$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_log")." SET agent = '', os = '', qword = ''";
-	$res = $xoopsDB->queryF($sql);
+	Log::resetParsed();
 	DisplayProcessing(0, $MinRecID, $TotalRecNum, $MaxRecID, $StepRecNum);
 	exit();
 }
@@ -45,14 +49,15 @@ if (($MaxRecID == 0) || ($TotalRecNum == 0)) {
 
 //	Last Step
 if ($RecID + $StepRecNum > $MaxRecID) {
-	$RecCnt = lcx_LogEval(" WHERE ($RecID <= recid) AND (recid <= $MaxRecID)");
-	$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg")." SET cfgvalue = '$MaxRecID' WHERE cfgname = 'LAST_REPORT_RECID'";
-	$res = $xoopsDB->queryF($sql);
+	Log::evaluate(" WHERE ($RecID <= recid) AND (recid <= $MaxRecID)");
+	Config::set('LAST_REPORT_RECID', $MaxRecID);
+	// 瀏覽器欄位重新判斷後，機器人忽略標記要全部重算
+	Log::refreshIgnoreFlags();
 	redirect_header(XOOPS_URL."/modules/logcounterx/admin/index.php", 1, 'End Of Job');
 	exit();
 }
 
-$RecCnt = lcx_LogEval(" WHERE ($RecID <= recid) AND (recid < ".($RecID + $StepRecNum) . ")");
+Log::evaluate(" WHERE ($RecID <= recid) AND (recid < ".($RecID + $StepRecNum) . ")");
 DisplayProcessing($PageNum, $RecID + $StepRecNum, $TotalRecNum, $MaxRecID, $StepRecNum);
 exit();
 

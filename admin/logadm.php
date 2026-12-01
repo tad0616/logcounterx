@@ -1,92 +1,57 @@
 <?php
+use XoopsModules\Logcounterx\Config;
+use XoopsModules\Logcounterx\Counter;
+use XoopsModules\Logcounterx\Log;
+
 include_once "admin_header.php";
-$myts =& MyTextSanitizer::getInstance();
 
 //	Update Database
-if (isset($_POST['command'])) {
-	if ($_POST['command'] == 'RESETCOUNT') {
-		$cnt = intval($_POST['count']);
-		$sql = "SELECT cnt FROM ".$xoopsDB->prefix('logcounterx_count')." WHERE ymd = '1111-11-11'";
-		$res = $xoopsDB->query($sql);
-		if ($xoopsDB->getrowsNum($res) == 0) {
-			$sql1 = "INSERT INTO ".$xoopsDB->prefix('logcounterx_count')." (ymd, cnt) VALUES ('1111-11-11', $cnt)";
-			$res1 = $xoopsDB->query($sql1);
-		} else {
-			$sql1 = "UPDATE ".$xoopsDB->prefix("logcounterx_count")." SET cnt = $cnt WHERE ymd = '1111-11-11'";
-			$res1 = $xoopsDB->query($sql1);
-		}
+
+$command = $_POST['command'] ?? '';
+if ($command == 'RESETCOUNT') {
+	$cnt = intval($_POST['count']);
+	Counter::setTotal($cnt);
+}
+if ($command == 'TIMEOFFSET') {
+	$changed = ($CONF['TIME_OFFSET'] != intval($_POST['TIME_OFFSET']));
+	if ($changed) {
+		$CONF['TIME_OFFSET'] = intval($_POST['TIME_OFFSET']);
+		Config::set('TIME_OFFSET', $CONF['TIME_OFFSET']);
 	}
-	if ($_POST['command'] == 'TIMEOFFSET') {
-		if ($CONF['TIME_OFFSET'] != intval($_POST['TIME_OFFSET'])) {
-			$CONF['TIME_OFFSET'] = intval($_POST['TIME_OFFSET']);
-			$sql = "UPDATE " . $xoopsDB->prefix("logcounterx_cfg") .
-			       " SET cfgvalue = '{$CONF['TIME_OFFSET']}' WHERE cfgname = 'TIME_OFFSET'";
-			$res = $xoopsDB->query($sql);
-			$sql = "DELETE FROM ".$xoopsDB->prefix("logcounterx_ip");
-			$res = $xoopsDB->query($sql);
-		}
-		$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_hours")." SET cnt = 0, robot = 0";
-		$res = $xoopsDB->query($sql);
-	}
-	if ($_POST['command'] == 'REPROBOT') {
-		$CONF['REP_ROBOT'] = intval($_POST['REP_ROBOT']);
-		$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg").
-		       " SET cfgvalue = '{$CONF['REP_ROBOT']}' WHERE cfgname = 'REP_ROBOT'";
-		$res = $xoopsDB->query($sql);
-	}
-	if (($_POST['command'] == 'ADDIP') && ($_POST['addr'] != '')) {
-		$sql = "SELECT cfgvalue FROM ". $xoopsDB->prefix("logcounterx_cfg").
-		       " WHERE (cfgname = 'IGNORE_HOST') AND (cfgvalue = '".addslashes($myts->stripSlashesGPC($_POST['addr']))."')";
-		if ($xoopsDB->getrowsNum($xoopsDB->query($sql)) == 0) {
-			$sql1 = "INSERT INTO " . $xoopsDB->prefix("logcounterx_cfg").
-			       " (cfgname, cfgvalue) VALUES ('IGNORE_HOST', '".addslashes($myts->stripSlashesGPC($_POST['addr']))."')";
-			$res1 = $xoopsDB->query($sql1);
-		}
-	}
-	if ($_POST['command'] == 'DELETEIP') {
-		for ($i = 1; $i <= intval($_POST['count']); $i++) {
-			if (isset($_POST['mark' . $i]) && ($_POST['mark' . $i] == 'on')) {
-				$sql = "DELETE FROM " . $xoopsDB->prefix("logcounterx_cfg").
-				       " WHERE recid = ".intval($_POST['id' . $i])." AND cfgname = 'IGNORE_HOST'";
-				$res = $xoopsDB->query($sql);
-			}
-		}
-	}
-	if (($_POST['command'] == 'ADDREF') && ($_POST['referer'] != '')) {
-		$sql = "SELECT cfgvalue FROM ". $xoopsDB->prefix("logcounterx_cfg").
-		       " WHERE (cfgname = 'IGNORE_REFERER') AND (cfgvalue = '".addslashes($myts->stripSlashesGPC($_POST['referer']))."')";
-		if ($xoopsDB->getrowsNum($xoopsDB->query($sql)) == 0) {
-			$sql1 = "INSERT INTO " . $xoopsDB->prefix("logcounterx_cfg").
-			       " (cfgname, cfgvalue) VALUES ('IGNORE_REFERER', '".addslashes($myts->stripSlashesGPC($_POST['referer']))."')";
-			$res1 = $xoopsDB->query($sql1);
-		}
-	}
-	if ($_POST['command'] == 'DELETEREF') {
-		for ($i = 1; $i <= intval($_POST['count']); $i++) {
-			if (isset($_POST['mark' . $i]) && ($_POST['mark' . $i] == 'on')) {
-				$sql = "DELETE FROM " . $xoopsDB->prefix("logcounterx_cfg").
-				       " WHERE recid = ".intval($_POST['id' . $i])." AND cfgname = 'IGNORE_REFERER'";
-				$res = $xoopsDB->query($sql);
-			}
-		}
-	}
-	if ($_POST['command'] == 'LOGCFG') {
-		foreach (array('NO_ROBOT_COUNT', 'NO_HOST_COUNT', 'USE_GET_HOST', 'USER_COOKIE') as $key) {
-			if (isset($_POST[$key]) && ($_POST[$key] != $CONF[$key])) {
-				$CONF[$key] = intval($_POST[$key]);
-				$sql = "UPDATE ".$xoopsDB->prefix('logcounterx_cfg')." SET cfgvalue = '{$CONF[$key]}'".
-				       " WHERE cfgname = '$key'";
-				$res = $xoopsDB->query($sql);
-			}
+	Counter::resetForTimeOffset($changed);
+}
+if ($command == 'REPROBOT') {
+	$CONF['REP_ROBOT'] = intval($_POST['REP_ROBOT']);
+	Config::set('REP_ROBOT', $CONF['REP_ROBOT']);
+}
+if ($command == 'ADDIP') {
+	Config::addIgnore('IGNORE_HOST', (string) ($_POST['addr'] ?? ''));
+}
+if ($command == 'ADDREF') {
+	Config::addIgnore('IGNORE_REFERER', (string) ($_POST['referer'] ?? ''));
+}
+if (($command == 'DELETEIP') || ($command == 'DELETEREF')) {
+	$name = ($command == 'DELETEIP') ? 'IGNORE_HOST' : 'IGNORE_REFERER';
+	for ($i = 1; $i <= intval($_POST['count']); $i++) {
+		if (isset($_POST['mark' . $i]) && ($_POST['mark' . $i] == 'on')) {
+			Config::deleteIgnore($name, intval($_POST['id' . $i]));
 		}
 	}
 }
+if ($command == 'LOGCFG') {
+	foreach (array('NO_ROBOT_COUNT', 'NO_HOST_COUNT', 'USE_GET_HOST', 'USER_COOKIE') as $key) {
+		if (isset($_POST[$key]) && ($_POST[$key] != $CONF[$key])) {
+			$CONF[$key] = intval($_POST[$key]);
+			Config::set($key, $CONF[$key]);
+		}
+	}
+}
+// 忽略清單或機器人顯示設定變更後，重算全部記錄的報表忽略標記
+if (in_array($command, array('REPROBOT', 'ADDIP', 'ADDREF', 'DELETEIP', 'DELETEREF'), true)) {
+	Log::refreshIgnoreFlags();
+}
 
-//	Get Count
-//	$sql = "SELECT cnt FROM " . $xoopsDB->prefix("logcounterx_count") . " WHERE ymd = '1111-11-11'";
-//	list($cnt) = $xoopsDB->fetchRow($xoopsDB->query($sql));
-$sql = "SELECT MAX(acccnt) FROM " . $xoopsDB->prefix("logcounterx_log");
-list($AccCnt) = $xoopsDB->fetchRow($xoopsDB->query($sql));
+$AccCnt = Log::maxAccessCount();
 
 //	form - Reset Total Count
 print '
@@ -178,10 +143,7 @@ print '
 //	form - Your Host & Put it into Igonore Host List ?
 if (!isset($_SERVER['REMOTE_HOST'])) { $_SERVER['REMOTE_HOST'] = $_SERVER['REMOTE_ADDR']; }
 print	'<tr valign="top" align="left"><td class="head">'._LCX_ADM_YOURHOST_TITLE.'</td>';
-$YourHost = addslashes($myts->stripSlashesGPC($_SERVER['REMOTE_HOST']));
-$sql = "SELECT cfgvalue FROM ".$xoopsDB->prefix("logcounterx_cfg").
-       " WHERE (cfgname = 'IGNORE_HOST') AND ('$YourHost' like cfgvalue)";
-if ($xoopsDB->getrowsNum($xoopsDB->query($sql)) == 0) {
+if (!Config::hostIgnored($_SERVER['REMOTE_HOST'])) {
 	print	'<form method="post" action="logadm.php">'.
 		'<td class="even">'.htmlspecialchars($_SERVER['REMOTE_HOST']).'&nbsp;&nbsp;&nbsp;'.
 		'<input type="hidden" name="addr" value="'.htmlspecialchars($_SERVER['REMOTE_HOST']).'">'.
@@ -196,17 +158,15 @@ print '</tr>';
 
 //	form - Ignore Hosts List & Delete them ?
 $i = 0;
-$sql = "SELECT recid, cfgvalue FROM ".$xoopsDB->prefix("logcounterx_cfg").
-       " WHERE (cfgname = 'IGNORE_HOST') ORDER BY cfgvalue";
-$res = $xoopsDB->query($sql);
-if (($xoopsDB->getrowsNum($res)) > 0) {
+$rows = Config::ignoreRows('IGNORE_HOST');
+if (count($rows) > 0) {
 	print	'<tr valign="top" align="left"><td class="head">'.
 		'<form name="form3" method="post" action="logadm.php" style="margin-bottom:0;">'.
 		_LCX_ADM_DELETEIP_TITLE.'<br /><br />'.
 		'<span style="font-weight: normal">'._LCX_ADM_DELETEIP_DESC.'</span></td>'.
 		'<td class="even"><table cellpadding="3">';
-	while (list($RecID, $IgHost) = $xoopsDB->fetchRow($res)) {
-		$i++; $RecID = intval($RecID); $IgHost = $IgHost;
+	foreach ($rows as $RecID => $IgHost) {
+		$i++;
 		print	'<tr><td><input type="checkbox" name="mark'.$i.'" value="on"></td>'.
 			'<td><input type="hidden" name="id'.$i.'" value="'.$RecID.'" />'.htmlspecialchars($IgHost)."</td></tr>";
 	}
@@ -236,17 +196,15 @@ print '
 
 //	form - Ignore Referers List & Delete them ?
 $i = 0;
-$sql = "SELECT recid, cfgvalue FROM ".$xoopsDB->prefix("logcounterx_cfg").
-       " WHERE (cfgname = 'IGNORE_REFERER') ORDER BY cfgvalue";
-$res = $xoopsDB->query($sql);
-if (($xoopsDB->getrowsNum($res)) > 0) {
+$rows = Config::ignoreRows('IGNORE_REFERER');
+if (count($rows) > 0) {
 	print	'<tr valign="top" align="left"><td class="head">'.
 		'<form name="form3" method="post" action="logadm.php" style="margin-bottom:0;">'.
 		_LCX_ADM_DELETEREF_TITLE.'<br /><br />'.
 		'<span style="font-weight: normal">'._LCX_ADM_DELETEREF_DESC.'</span></td>'.
 		'<td class="even"><table cellpadding="3">';
-	while (list($RecID, $IgReferer) = $xoopsDB->fetchRow($res)) {
-		$i++; $RecID = intval($RecID); $IgHost = $IgReferer;
+	foreach ($rows as $RecID => $IgReferer) {
+		$i++;
 		print	'<tr><td><input type="checkbox" name="mark'.$i.'" value="on"></td>'.
 			'<td><input type="hidden" name="id'.$i.'" value="'.$RecID.'" />'.htmlspecialchars($IgReferer)."</td></tr>";
 	}

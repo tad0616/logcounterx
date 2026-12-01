@@ -9,31 +9,20 @@ $nam = array('REP_R2' => _LCX_ADM_BY_R2, 'REP_QW' => _LCX_ADM_BY_QW, 'REP_OS' =>
 	     'REP_PI' => _LCX_ADM_BY_PI);
 
 if (isset($_POST['command']) && ($_POST['command'] == 'edit')) {
-	$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg")." SET cfgvalue = '".intval($_POST['REP_ROWLIMIT'])."'".
-	       " WHERE cfgname = 'REP_ROWLIMIT'";
-	$res = $xoopsDB->queryF($sql);
-	$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg")." SET cfgvalue = '".intval($_POST['REP_ROWLIMIT_ADM'])."'".
-	       " WHERE cfgname = 'REP_ROWLIMIT_ADM'";
-	$res = $xoopsDB->queryF($sql);
-	$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg")." SET cfgvalue = '".intval($_POST['REP_ROWLIMIT_USR'])."'".
-	       " WHERE cfgname = 'REP_ROWLIMIT_USER'";
-	$res = $xoopsDB->queryF($sql);
+	// 3.0 版會員筆數誤存為 REP_ROWLIMIT_USER，報表讀的是 REP_ROWLIMIT_USR
+	foreach (array('REP_ROWLIMIT', 'REP_ROWLIMIT_ADM', 'REP_ROWLIMIT_USR') as $f) {
+		XoopsModules\Logcounterx\Config::set($f, intval($_POST[$f] ?? 0));
+	}
 	foreach ($fld as $f) {
-		if ($_POST[$f] != $CONF[$f]) {
-			$sql = "UPDATE ".$xoopsDB->prefix("logcounterx_cfg")." SET cfgvalue = '".intval($_POST[$f]).
-			       "' WHERE cfgname = '$f'";
-			$res = $xoopsDB->queryF($sql);
+		if (isset($_POST[$f]) && ($_POST[$f] != $CONF[$f])) {
+			XoopsModules\Logcounterx\Config::set($f, intval($_POST[$f]));
 		}
 	}
 }
 
 $opt = array(_LCX_ADM_GUEST, _LCX_ADM_USERS, _LCX_ADM_ADMIN, _LCX_ADM_NOONE);
 
-$sql = "SELECT cfgname, cfgvalue FROM ".$xoopsDB->prefix("logcounterx_cfg")." WHERE cfgname like 'REP_%'";
-$res = $xoopsDB->query($sql);
-while (list($datnam, $datval) = $xoopsDB->fetchRow($res)) {
-	$NewConf[$datnam] = $datval;
-}
+$NewConf = XoopsModules\Logcounterx\Config::all();
 
 print '
 <table class="outer" cellSpacing="1" width="100%">
