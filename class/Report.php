@@ -80,7 +80,7 @@ class Report
             $names = [_LCX_Sun, _LCX_Mon, _LCX_Tue, _LCX_Wed, _LCX_Thu, _LCX_Fri, _LCX_Sat];
             $data = [];
             for ($i = 0; $i < 7; $i++) {
-                $data[$i] = ['Width' => 0, 'Count' => 0, 'Percent' => 0];
+                $data[$i] = ['Width' => 0, 'Count' => 0, 'FormattedCount' => 0, 'Percent' => 0];
                 foreach ($temp as $t) {
                     if (isset($t['Name']) && $t['Name'] == (string) $i) {
                         $data[$i] = $t;

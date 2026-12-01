@@ -111,6 +111,7 @@ define("_LCX_ADM_QWORDS_DESC", "是否顯示所有搜尋關鍵字一覽表？");
 define("_LCX_ADM_USEIMG", "顯示計數器");
 define("_LCX_ADM_IMG", "使用圖形");
 define("_LCX_ADM_CHR", "使用文字");
+define("_LCX_ADM_CHGIMG_NOTE", "若有與佈景同名的圖檔目錄，則不論此設定一律使用該目錄的圖檔。");
 
 define("_LCX_ADM_CHKDB_Name", "資料庫名稱");
 define("_LCX_ADM_CHKDB_Rows", "資料數量");

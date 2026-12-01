@@ -27,6 +27,7 @@
 $modversion['name'] = _LCX_MI_NAME;
 // $modversion['version']     = '2.75';
 $modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '3.0.0-Stable' : '3.0';
+$modversion['release_date'] = '2026/12/01';
 $modversion['description'] = _LCX_MI_DESC;
 $modversion['credits'] = "Taquino";
 $modversion['author'] = "http://xoops.taquino.net/";
