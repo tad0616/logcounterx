@@ -95,7 +95,7 @@ switch ($op) {
         exit;
 
     case 'save_char_style':
-        Config::set('USE_CHR_STYLE', Request::getString('USE_CHR_STYLE', '', 'POST'));
+        Config::set('USE_CHR_STYLE', mb_substr(Request::getString('USE_CHR_STYLE', '', 'POST'), 0, 254));
         Tools::clearBlockCache();
         header('location: config.php?op=image');
         exit;

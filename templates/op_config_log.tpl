@@ -62,7 +62,7 @@
         <th><{$smarty.const._LCX_ADM_ADDIP_TITLE}><div class="small text-muted"><{$smarty.const._LCX_ADM_ADDIP_DESC}></div></th>
         <td>
             <form action="config.php" method="post" class="form-inline">
-                <input type="text" name="value" class="form-control" style="width: 24em;">
+                <input type="text" name="value" maxlength="254" class="form-control" style="width: 24em;">
                 <input type="hidden" name="op" value="add_ignore_host">
                 <{$token_form}>
                 <button type="submit" class="btn btn-primary btn-sm"><{$smarty.const._ADD}></button>
@@ -102,7 +102,7 @@
         <th><{$smarty.const._LCX_ADM_ADDREF_TITLE}><div class="small text-muted"><{$smarty.const._LCX_ADM_ADDREF_DESC}></div></th>
         <td>
             <form action="config.php" method="post" class="form-inline">
-                <input type="text" name="value" class="form-control" style="width: 24em;">
+                <input type="text" name="value" maxlength="254" class="form-control" style="width: 24em;">
                 <input type="hidden" name="op" value="add_ignore_referer">
                 <{$token_form}>
                 <button type="submit" class="btn btn-primary btn-sm"><{$smarty.const._ADD}></button>

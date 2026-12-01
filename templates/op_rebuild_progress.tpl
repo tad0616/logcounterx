@@ -1,5 +1,5 @@
 <h3><{$smarty.const._LCX_ADM_REBUILD}></h3>
-<p><{$smarty.const._LCX_ADM_REBUILD_PROGRESS}> (<{$progress.from}> - <{$progress.to}> / <{$progress.total}>)</p>
+<p><{$smarty.const._LCX_ADM_REBUILD_PROGRESS}> (<{$progress.from}> - <{$progress.to}> / <{$progress.max}>)</p>
 <form action="rebuild.php" method="post" id="lcx-rebuild-step">
     <input type="hidden" name="op" value="step">
     <input type="hidden" name="page" value="<{$progress.page}>">

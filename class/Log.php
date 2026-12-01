@@ -182,9 +182,15 @@ class Log
         $file = self::attackLogFile();
         // ponytail: 只保留最新 64KB，避免訪客灌爆檔案；需要完整歷史時改成輪替檔
         $old = file_exists($file) ? (string) file_get_contents($file, false, null, 0, 65536) : '';
-        $line = date('Y-m-d H:i:s', time()) . "\t" . ($_SERVER['HTTP_REFERER'] ?? '') . "\t" . ($_SERVER['REMOTE_HOST'] ?? '')
-            . "\t" . ($_SERVER['PATH_INFO'] ?? '') . '?' . $queryString . "\n";
-        file_put_contents($file, $line . $old);
+        $fields = [
+            $_SERVER['HTTP_REFERER'] ?? '',
+            $_SERVER['REMOTE_HOST'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''),
+            ($_SERVER['PATH_INFO'] ?? '') . '?' . $queryString,
+        ];
+        // Tab／換行會讓 TSV 欄位錯位或偽造紀錄列
+        $fields = str_replace(["\t", "\r", "\n"], ' ', $fields);
+        $line = date('Y-m-d H:i:s', time()) . "\t" . implode("\t", $fields) . "\n";
+        file_put_contents($file, $line . $old, LOCK_EX);
     }
 
     // 攻擊紀錄 [[時間, Referer, 主機, 請求], ...]（未跳脫）

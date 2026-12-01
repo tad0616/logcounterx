@@ -18,7 +18,7 @@
             <td>
                 <span style="<{$conf.USE_CHR_STYLE|default:''|escape}>">0123456789</span>
                 <form action="config.php" method="post">
-                    &lt;span style=&quot;<input type="text" name="USE_CHR_STYLE" value="<{$conf.USE_CHR_STYLE|default:''|escape}>" style="width: 30em;">&quot;&gt;
+                    &lt;span style=&quot;<input type="text" name="USE_CHR_STYLE" maxlength="254" value="<{$conf.USE_CHR_STYLE|default:''|escape}>" style="width: 30em;">&quot;&gt;
                     <input type="hidden" name="op" value="save_char_style">
                     <{$token_form}>
                     <button type="submit" class="btn btn-primary btn-sm"><{$smarty.const._SUBMIT}></button>
@@ -30,7 +30,7 @@
         <tr>
             <th><{$smarty.const._LCX_ADM_IMGNOW}></th>
             <td>
-                <{for $i=0 to 9}><img src="<{$xoops_url}>/modules/logcounterx/images/<{if $current}><{$current}>/<{/if}><{$i}>.gif" alt="<{$i}>"><{/for}>
+                <{for $i=0 to 9}><img src="<{$xoops_url}>/modules/logcounterx/images/<{if $current}><{$current|escape}>/<{/if}><{$i}>.gif" alt="<{$i}>"><{/for}>
                 <div class="small text-muted"><{$smarty.const._LCX_ADM_CHGIMG_NOTE}></div>
             </td>
         </tr>

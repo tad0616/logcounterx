@@ -28,11 +28,14 @@ class Report
         $last = (int) ($CONF['LAST_REPORT_RECID'] ?? 0);
         $max = Log::maxRecid();
         [$evaluated, $minRecid] = Log::evaluate(Log::PENDING_WHERE);
-        Config::set('LAST_REPORT_RECID', $max);
-        if ($evaluated > 0 && $minRecid <= $last) {
-            $last = $minRecid - 1;
+        // 沒有新記錄也沒有待解析記錄時不必寫入
+        if ($evaluated > 0 || $max !== $last) {
+            Config::set('LAST_REPORT_RECID', $max);
+            if ($evaluated > 0 && $minRecid <= $last) {
+                $last = $minRecid - 1;
+            }
+            Log::refreshIgnoreFlags(max(0, $last));
         }
-        Log::refreshIgnoreFlags(max(0, $last));
         Log::trim((int) ($CONF['LOG_LIMIT'] ?? 0));
 
         $limits = [Tools::USER_GUEST => 'REP_ROWLIMIT', Tools::USER_MEMBER => 'REP_ROWLIMIT_USR', Tools::USER_ADMIN => 'REP_ROWLIMIT_ADM'];

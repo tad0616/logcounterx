@@ -48,8 +48,9 @@ switch ($op) {
 }
 
 if (isset($progress)) {
-    $progress['from'] = $progress['page'] * Log::REBUILD_STEP + 1;
-    $progress['to'] = min(($progress['page'] + 1) * Log::REBUILD_STEP, $progress['total']);
+    // 依 recid 區間顯示：recid 有斷號時筆數與區間對不上
+    $progress['from'] = $progress['rec'];
+    $progress['to'] = min($progress['rec'] + Log::REBUILD_STEP - 1, $progress['max']);
     $xoopsTpl->assign('progress', $progress);
 }
 Utility::token_form();

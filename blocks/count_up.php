@@ -11,5 +11,8 @@ function b_logcounterx_inc_counter()
     if (!class_exists('XoopsModules\Logcounterx\Counter')) {
         require XOOPS_ROOT_PATH . '/modules/logcounterx/preloads/autoloader.php';
     }
+    if (!class_exists('XoopsModules\Tadtools\Utility')) {
+        require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+    }
     return Counter::hit();
 }

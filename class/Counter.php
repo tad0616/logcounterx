@@ -222,8 +222,9 @@ class Counter
         if ('' != $imgDir && Config::validImageDir($imgDir)) {
             $imagedir = $imgDir . '/';
         }
-        if (file_exists($base . $xoopsConfig['theme_set'] . '/0.gif')) {
-            $imagedir = $xoopsConfig['theme_set'] . '/';
+        $theme = (string) ($xoopsConfig['theme_set'] ?? '');
+        if ('' !== $theme && Config::validImageDir($theme)) {
+            $imagedir = $theme . '/';
         }
         $block['imagedir'] = $imagedir;
 

@@ -1,5 +1,5 @@
 <?php
-include_once '../../tadtools/language/' . $xoopsConfig['language'] . '/admin_common.php';
+if (!defined('XOOPS_ROOT_PATH')) { exit(); }
 define("_LCX_ADM_CONFIG", "LOG計數器設定 (LogCounterX)");
 define("_LCX_ADM_GENCONF", "基本設定");
 define("_LCX_ADM_LOGCONF", "詳細設定");

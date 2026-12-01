@@ -161,6 +161,7 @@ class Config
     public static function addIgnore(string $name, string $value): void
     {
         global $xoopsDB;
+        $value = mb_substr($value, 0, 254); // cfgvalue varchar(254)
         if (!in_array($name, self::IGNORE_KEYS, true) || '' === $value) {
             return;
         }
