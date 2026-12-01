@@ -28,19 +28,21 @@ class Log
         $result = $xoopsDB->query($sql) or Utility::web_error($sql);
         $count = 0;
         $minRecid = 0;
+        // 依欄位長度截斷後跳脫：MySQL 嚴格模式下超長值會讓 UPDATE 失敗（非嚴格模式本來就截斷）
+        $cut = static fn (string $value, int $length): string => $xoopsDB->escape(mb_substr($value, 0, $length));
         while ($dat = $xoopsDB->fetchArray($result)) {
-            $RHShort = $xoopsDB->escape(Parser::hostShort((string) $dat['remote_host']));
-            $RefShort = ('' != $dat['referer']) ? $xoopsDB->escape(Parser::refShort((string) $dat['referer'])) : '';
+            $RHShort = $cut(Parser::hostShort((string) $dat['remote_host']), 150);
+            $RefShort = ('' != $dat['referer']) ? $cut(Parser::refShort((string) $dat['referer']), 150) : '';
             if (false !== strpos((string) $dat['referer'], '?')) {
                 [$RefURL, $Query] = explode('?', $dat['referer'], 2);
-                $QWord = $xoopsDB->escape(Parser::queryWord($Query, $RefURL));
-                $Query = $xoopsDB->escape($Query);
+                $QWord = $cut(Parser::queryWord($Query, $RefURL), 254);
+                $Query = $cut($Query, 150);
             } else {
                 $Query = '';
                 $QWord = '';
             }
-            $Browser = $xoopsDB->escape(Parser::browser((string) $dat['user_agent']));
-            $OS = $xoopsDB->escape(Parser::os((string) $dat['user_agent']));
+            $Browser = $cut(Parser::browser((string) $dat['user_agent']), 20);
+            $OS = $cut(Parser::os((string) $dat['user_agent']), 20);
             $RecID = (int) $dat['recid'];
             $sql1 = 'UPDATE ' . $table . ' SET '
                 . " ref_query = '$Query', rh_short = '$RHShort', ref_short = '$RefShort',"

@@ -100,7 +100,7 @@ class Counter
         self::exec('INSERT INTO ' . $ipTable . " (accip, acctime) VALUES ('$slashedRH', $NowTime)");
 
         if (0 != $CountUp) {
-            Tools::clearBlockCache();
+            // ponytail: 不在每次計數清區塊快取（每頁多一次查詢加快取目錄掃描）；區塊設了快取時間就依該時間更新，後台存檔時才清
             self::exec('UPDATE ' . $countTable . " SET cnt = (cnt + $CountUp), robot = (robot + $RobotCount) WHERE ymd = '" . self::TOTAL_YMD . "'");
             $res = self::select('SELECT cnt FROM ' . $countTable . " WHERE ymd = '$NowDate'");
             if (0 == $xoopsDB->getRowsNum($res)) {
@@ -115,7 +115,7 @@ class Counter
         // 記錄：remote_host 只在啟用反查主機名稱時寫入
         if ($RemoteAddr == $RemoteHost && !empty($CONF['USE_GET_HOST'])) {
             $RemoteHost = gethostbyaddr($RemoteAddr);
-            $slashedRH = $xoopsDB->escape($RemoteHost);
+            $slashedRH = $xoopsDB->escape(mb_substr((string) $RemoteHost, 0, 150));
         } else {
             $slashedRH = '';
         }

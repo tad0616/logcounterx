@@ -35,4 +35,5 @@
 - **計數寫入點**：`blocks/count_up.php` → `Counter::hit()`，網站每一頁都執行，任何例外都在 `hit()` 內攔下。SQL 與 3.0 版逐句對應；修改 `Counter`、`Parser`、`Log::evaluate()` 前後要跑新舊等價比對（mock DB 錄 SQL）。攻擊紀錄檔在 `XOOPS_CACHE_PATH/logcounterx_<md5>.txt`（`Log::attackLogFile()`）。
 - **前台 `index.php`** → `Report::build()`：每次瀏覽先解析新記錄、更新 `LAST_REPORT_RECID`，忽略標記只重算上次報表之後的記錄；忽略清單或 `REP_ROBOT` 變更時由後台呼叫 `Log::refreshIgnoreFlags()` 全部重算。
 - **高風險後台入口**：`admin/config.php` 的 `save_count`、`save_time_offset`（會 DELETE `logcounterx_ip`）、`admin/rebuild.php`（POST 啟動，每批續跑帶新 token）。各入口的寫入型 op 列在檔頭，限 POST + `Utility::xoops_security_check()`。
+- **欄位長度**：寫入 `logcounterx_log` 的字串一律先依欄寬 `mb_substr` 再 `escape`（`agent`／`os` 20、`ref_query` 等 150）。MySQL 嚴格模式下超長值會讓 SQL 失敗，`Report::build()` 的解析失敗會讓前台報表整頁出錯。本機測試站 `sql_mode` 非嚴格，測不出來，改用新舊比對的 `evaluate_overlength` 情境。
 - 無 AJAX、檔案上傳、匯出入口。
