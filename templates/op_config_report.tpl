@@ -4,9 +4,9 @@
         <tr>
             <th style="width: 30%;"><{$smarty.const._LCX_ADM_ROWLIMIT}></th>
             <td>
-                <{$smarty.const._LCX_ADM_FOR_GUEST}> <input type="number" name="REP_ROWLIMIT" value="<{$conf.REP_ROWLIMIT|default:''|escape}>" style="width: 6em;">
-                <{$smarty.const._LCX_ADM_FOR_USERS}> <input type="number" name="REP_ROWLIMIT_USR" value="<{$conf.REP_ROWLIMIT_USR|default:''|escape}>" style="width: 6em;">
-                <{$smarty.const._LCX_ADM_FOR_ADMIN}> <input type="number" name="REP_ROWLIMIT_ADM" value="<{$conf.REP_ROWLIMIT_ADM|default:''|escape}>" style="width: 6em;">
+                <{$smarty.const._LCX_ADM_FOR_GUEST}> <input type="number" min="0" name="REP_ROWLIMIT" value="<{$conf.REP_ROWLIMIT|default:''|escape}>" style="width: 6em;">
+                <{$smarty.const._LCX_ADM_FOR_USERS}> <input type="number" min="0" name="REP_ROWLIMIT_USR" value="<{$conf.REP_ROWLIMIT_USR|default:''|escape}>" style="width: 6em;">
+                <{$smarty.const._LCX_ADM_FOR_ADMIN}> <input type="number" min="0" name="REP_ROWLIMIT_ADM" value="<{$conf.REP_ROWLIMIT_ADM|default:''|escape}>" style="width: 6em;">
             </td>
         </tr>
         <{foreach $report_keys as $key => $title}>

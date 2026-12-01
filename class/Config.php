@@ -69,7 +69,7 @@ class Config
             if (!Request::hasVar($key, 'POST')) {
                 continue;
             }
-            $value = Request::getInt($key, 0, 'POST');
+            $value = max(0, Request::getInt($key, 0, 'POST')); // 全部鍵皆非負：負的 LIMIT／IP_INTERVAL 會出錯
             if ((string) $value !== (string) ($conf[$key] ?? '')) {
                 self::set($key, $value);
             }

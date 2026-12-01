@@ -4,7 +4,7 @@
         <th style="width: 40%;"><{$smarty.const._LCX_ADM_RESETCOUNT_TITLE}><div class="small text-muted"><{$smarty.const._LCX_ADM_RESETCOUNT_DESC}></div></th>
         <td>
             <form action="config.php" method="post" class="form-inline">
-                <input type="number" name="count" value="<{$total}>" style="width: 10em;">
+                <input type="number" name="count" min="0" value="<{$total}>" style="width: 10em;">
                 <input type="hidden" name="op" value="save_count">
                 <{$token_form}>
                 <button type="submit" class="btn btn-primary btn-sm"><{$smarty.const._SUBMIT}></button>

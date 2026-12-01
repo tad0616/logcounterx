@@ -3,6 +3,7 @@ use Xmf\Request;
 use XoopsModules\Logcounterx\Config;
 use XoopsModules\Logcounterx\Counter;
 use XoopsModules\Logcounterx\Log;
+use XoopsModules\Logcounterx\Tools;
 use XoopsModules\Tadtools\Utility;
 
 $GLOBALS['xoopsOption']['template_main'] = 'logcounterx_admin.tpl';
@@ -23,11 +24,13 @@ if (in_array($op, $writeOps, true)) {
 switch ($op) {
     case 'save_general':
         Config::saveInts(Config::GENERAL_KEYS);
+        Tools::clearBlockCache();
         header('location: config.php?op=general');
         exit;
 
     case 'save_count':
-        Counter::setTotal(Request::getInt('count', 0, 'POST'));
+        Counter::setTotal(max(0, Request::getInt('count', 0, 'POST')));
+        Tools::clearBlockCache();
         header('location: config.php?op=log');
         exit;
 
@@ -38,6 +41,7 @@ switch ($op) {
             Config::set('TIME_OFFSET', $offset);
         }
         Counter::resetForTimeOffset($changed);
+        Tools::clearBlockCache();
         header('location: config.php?op=log');
         exit;
 
@@ -77,6 +81,7 @@ switch ($op) {
 
     case 'save_image_mode':
         Config::set('USE_IMGORCHR', Request::getInt('USE_IMGORCHR', 0, 'POST') ? 1 : 0);
+        Tools::clearBlockCache();
         header('location: config.php?op=image');
         exit;
 
@@ -85,11 +90,13 @@ switch ($op) {
         if (Config::validImageDir($dir)) {
             Config::set('IMG_DIR', $dir);
         }
+        Tools::clearBlockCache();
         header('location: config.php?op=image');
         exit;
 
     case 'save_char_style':
         Config::set('USE_CHR_STYLE', Request::getString('USE_CHR_STYLE', '', 'POST'));
+        Tools::clearBlockCache();
         header('location: config.php?op=image');
         exit;
 

@@ -27,9 +27,7 @@ class Tools
     // 計數或設定變動後清掉本模組區塊的 Smarty 快取（區塊設了快取時間才有作用）
     public static function clearBlockCache(): void
     {
-        if (!function_exists('xoops_template_clear_module_cache')) {
-            return;
-        }
+        include_once XOOPS_ROOT_PATH . '/class/template.php';
         $module = xoops_getHandler('module')->getByDirname('logcounterx');
         if (is_object($module)) {
             xoops_template_clear_module_cache((int) $module->getVar('mid'));

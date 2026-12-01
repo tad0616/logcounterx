@@ -110,8 +110,8 @@ class Report
         // 完整 Referer：全部、排除機器人與搜尋引擎
         if ($can('REP_RF')) {
             $base = 'SELECT referer AS NAM, COUNT(recid) AS CNT, 1 AS DUMMY FROM ' . $log . " WHERE (igflag = 0) AND (referer like 'http%')";
-            $vars['referer'] = ['Title' => _LCX_BY_RF, 'Data' => self::refererData($base . ' GROUP BY NAM ORDER BY acccnt DESC', $limit, $width, $CONF)];
-            $vars['referer2'] = ['Title' => _LCX_BY_RF, 'Data' => self::refererData($base . " AND (agent NOT LIKE 'Robot%') AND (qword = '') GROUP BY NAM ORDER BY acccnt DESC", $limit, $width, $CONF)];
+            $vars['referer'] = ['Title' => _LCX_BY_RF, 'Data' => self::refererData($base . ' GROUP BY NAM ORDER BY MAX(acccnt) DESC', $limit, $width, $CONF)];
+            $vars['referer2'] = ['Title' => _LCX_BY_RF, 'Data' => self::refererData($base . " AND (agent NOT LIKE 'Robot%') AND (qword = '') GROUP BY NAM ORDER BY MAX(acccnt) DESC", $limit, $width, $CONF)];
         }
 
         // 瀏覽頁面
@@ -126,7 +126,7 @@ class Report
     public static function userAgents(): array
     {
         global $xoopsDB;
-        $sql = 'SELECT user_agent, agent, os, MAX(accday) as last, COUNT(recid) as cnt FROM ' . Tools::table('log') . ' GROUP BY user_agent ORDER BY cnt DESC';
+        $sql = 'SELECT user_agent, MAX(agent) AS agent, MAX(os) AS os, MAX(accday) as last, COUNT(recid) as cnt FROM ' . Tools::table('log') . ' GROUP BY user_agent ORDER BY cnt DESC';
         $res = $xoopsDB->query($sql) or Utility::web_error($sql);
         $rows = [];
         while ($d = $xoopsDB->fetchArray($res)) {

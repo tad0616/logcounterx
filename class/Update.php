@@ -28,7 +28,7 @@ class Update
     // 3.0 版樣板名稱：XOOPS 更新模組時不會刪除已不列在 xoops_version.php 的模組樣板
     public const OBSOLETE_TEMPLATES = ['report.html', 'logcounterx_adm_main.html', 'lcx_block_display.html'];
 
-    public const OBSOLETE_DIRS = ['language/tchinese'];
+    public const OBSOLETE_DIRS = ['language/tchinese/help', 'language/tchinese']; // 子目錄先刪，父目錄才 rmdir 得掉
 
     public static function install(\XoopsModule $module): bool
     {

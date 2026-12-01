@@ -9,7 +9,7 @@
                         <label class="radio-inline form-check-inline"><input type="radio" name="<{$key}>" value="1" <{if $conf.$key|default:0}>checked<{/if}>> <{$smarty.const._YES}></label>
                         <label class="radio-inline form-check-inline"><input type="radio" name="<{$key}>" value="0" <{if !($conf.$key|default:0)}>checked<{/if}>> <{$smarty.const._NO}></label>
                     <{else}>
-                        <input type="number" name="<{$key}>" value="<{$conf.$key|default:''|escape}>" class="form-control" style="width: 10em;">
+                        <input type="number" min="0" name="<{$key}>" value="<{$conf.$key|default:''|escape}>" class="form-control" style="width: 10em;">
                     <{/if}>
                 </td>
             </tr>
