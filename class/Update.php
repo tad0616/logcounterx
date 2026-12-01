@@ -17,6 +17,10 @@ class Update
         'admin/lcx_install.php', 'admin/lcx_update.php', 'admin/lcx_uninstall.php',
         'include/blocksadmin.inc.php', 'include/gtickets.php', 'include/onupdate.inc.php', 'include/updateblock.inc.php',
         'include/functions.php', 'include/query_word.php', 'images/admin/db_check.png',
+        // 4.0 後台合併為 index / config / stats / rebuild
+        'admin/admin_header.php', 'admin/admin_footer.php', 'admin/genadm.php', 'admin/logadm.php', 'admin/repadm.php',
+        'admin/imgslct.php', 'admin/uaos.php', 'admin/qwords.php', 'admin/main.php', 'class/admin.php',
+        'templates/logcounterx_adm_main.html',
     ];
 
     public const OBSOLETE_DIRS = ['language/tchinese'];

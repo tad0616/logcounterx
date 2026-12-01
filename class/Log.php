@@ -9,7 +9,9 @@ use XoopsModules\Tadtools\Utility;
  */
 class Log
 {
-    public const PENDING_WHERE = " WHERE ((agent IS NULL) OR (agent = '') OR (os IS NULL) OR (os = ''))";
+    public const REBUILD_STEP = 500;
+
+    public const PENDING_WHERE =" WHERE ((agent IS NULL) OR (agent = '') OR (os IS NULL) OR (os = ''))";
 
     /**
      * 解析記錄的瀏覽器、作業系統、搜尋字與縮寫欄位。
@@ -132,6 +134,23 @@ class Log
         $sql = 'SELECT MIN(recid), MAX(recid), COUNT(recid) FROM ' . Tools::table('log');
         $res = $xoopsDB->query($sql) or Utility::web_error($sql);
         return array_map('intval', $xoopsDB->fetchRow($res));
+    }
+
+    /**
+     * 重新解析一批記錄（recid 從 $from 起 REBUILD_STEP 筆）；最後一批更新報表起點並重算忽略標記。
+     * @return bool 是否已處理到 $max
+     */
+    public static function rebuildStep(int $from, int $max): bool
+    {
+        if ($from + self::REBUILD_STEP > $max) {
+            self::evaluate(" WHERE ($from <= recid) AND (recid <= $max)");
+            Config::set('LAST_REPORT_RECID', $max);
+            // 瀏覽器欄位重新判斷後，機器人忽略標記要全部重算
+            self::refreshIgnoreFlags();
+            return true;
+        }
+        self::evaluate(" WHERE ($from <= recid) AND (recid < " . ($from + self::REBUILD_STEP) . ')');
+        return false;
     }
 
     // 清空已解析欄位，讓 evaluate() 重新處理

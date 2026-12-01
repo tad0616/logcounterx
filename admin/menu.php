@@ -1,61 +1,12 @@
 <?php
-$adminmenu = array();
-$icon_dir=substr(XOOPS_VERSION,6,3)=='2.6'?"":"images/";
+$adminmenu = [];
 
-$i = 1;
-$adminmenu[$i]['title'] = _MI_TAD_ADMIN_HOME ;
-$adminmenu[$i]['link'] = 'admin/index.php' ;
-$adminmenu[$i]['desc'] = _MI_TAD_ADMIN_HOME_DESC ;
-$adminmenu[$i]['icon'] = 'images/admin/home.png' ;
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_GENCONF;
-$adminmenu[$i]['link'] = "admin/genadm.php";
-$adminmenu[$i]['desc'] = _LCX_MI_GENCONF ;
-$adminmenu[$i]['icon'] = "images/admin/genadm.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_LOGCONF;
-$adminmenu[$i]['link'] = "admin/logadm.php";
-$adminmenu[$i]['desc'] = _LCX_MI_LOGCONF ;
-$adminmenu[$i]['icon'] = "images/admin/logadm.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_REPCONF;
-$adminmenu[$i]['link'] = "admin/repadm.php";
-$adminmenu[$i]['desc'] = _LCX_MI_REPCONF ;
-$adminmenu[$i]['icon'] = "images/admin/repadm.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_IMGSLCT;
-$adminmenu[$i]['link'] = "admin/imgslct.php";
-$adminmenu[$i]['desc'] = _LCX_MI_IMGSLCT ;
-$adminmenu[$i]['icon'] = "images/admin/imgslct.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_REBUILD;
-$adminmenu[$i]['link'] = "admin/rebuild.php";
-$adminmenu[$i]['desc'] = _LCX_MI_REBUILD ;
-$adminmenu[$i]['icon'] = "images/admin/rebuild.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_BROSERLIST;
-$adminmenu[$i]['link'] = "admin/uaos.php";
-$adminmenu[$i]['desc'] = _LCX_MI_BROSERLIST ;
-$adminmenu[$i]['icon'] = "images/admin/uaos.png";
-
-$i++;
-$adminmenu[$i]['title'] = _LCX_MI_QWORDSLIST;
-$adminmenu[$i]['link'] = "admin/qwords.php";
-$adminmenu[$i]['desc'] = _LCX_MI_QWORDSLIST ;
-$adminmenu[$i]['icon'] = "images/admin/qwords.png";
-
-$i++;
-$adminmenu[$i]['title'] = _MI_TAD_ADMIN_ABOUT;
-$adminmenu[$i]['link'] = 'admin/about.php';
-$adminmenu[$i]['desc'] = _MI_TAD_ADMIN_ABOUT_DESC;
-$adminmenu[$i]['icon'] = 'images/admin/about.png';
-
-
-
-?>
+$adminmenu[] = ['title' => _MI_TAD_ADMIN_HOME, 'link' => 'admin/index.php', 'desc' => _MI_TAD_ADMIN_HOME_DESC, 'icon' => 'images/admin/home.png'];
+$adminmenu[] = ['title' => _LCX_MI_GENCONF, 'link' => 'admin/config.php?op=general', 'desc' => _LCX_MI_GENCONF, 'icon' => 'images/admin/genadm.png'];
+$adminmenu[] = ['title' => _LCX_MI_LOGCONF, 'link' => 'admin/config.php?op=log', 'desc' => _LCX_MI_LOGCONF, 'icon' => 'images/admin/logadm.png'];
+$adminmenu[] = ['title' => _LCX_MI_REPCONF, 'link' => 'admin/config.php?op=report', 'desc' => _LCX_MI_REPCONF, 'icon' => 'images/admin/repadm.png'];
+$adminmenu[] = ['title' => _LCX_MI_IMGSLCT, 'link' => 'admin/config.php?op=image', 'desc' => _LCX_MI_IMGSLCT, 'icon' => 'images/admin/imgslct.png'];
+$adminmenu[] = ['title' => _LCX_MI_REBUILD, 'link' => 'admin/rebuild.php', 'desc' => _LCX_MI_REBUILD, 'icon' => 'images/admin/rebuild.png'];
+$adminmenu[] = ['title' => _LCX_MI_BROSERLIST, 'link' => 'admin/stats.php?op=browser', 'desc' => _LCX_MI_BROSERLIST, 'icon' => 'images/admin/uaos.png'];
+$adminmenu[] = ['title' => _LCX_MI_QWORDSLIST, 'link' => 'admin/stats.php?op=qwords', 'desc' => _LCX_MI_QWORDSLIST, 'icon' => 'images/admin/qwords.png'];
+$adminmenu[] = ['title' => _MI_TAD_ADMIN_ABOUT, 'link' => 'admin/about.php', 'desc' => _MI_TAD_ADMIN_ABOUT_DESC, 'icon' => 'images/admin/about.png'];

@@ -127,6 +127,7 @@ class Report
         $res = $xoopsDB->query($sql) or Utility::web_error($sql);
         $rows = [];
         while ($d = $xoopsDB->fetchArray($res)) {
+            $d['robot'] = (bool) preg_match('/Robot/i', (string) $d['agent']);
             $rows[] = $d;
         }
         return $rows;
@@ -134,7 +135,7 @@ class Report
 
     /**
      * 後台：搜尋字統計（2～4 個詞的拆開計，長字串另列）
-     * @return array ['words' => [字 => 次數], 'long' => [字串 => 次數]]，次數由多到少
+     * @return array ['words' => 群組, 'long' => 群組]，群組格式見 groupByCount()
      */
     public static function queryWords(): array
     {
@@ -168,11 +169,20 @@ class Report
                 $words[$d] = ($words[$d] ?? 0) + 1;
             }
         }
-        ksort($words);
-        arsort($words, SORT_NUMERIC);
-        ksort($long);
-        arsort($long, SORT_NUMERIC);
-        return ['words' => $words, 'long' => $long];
+        return ['words' => self::groupByCount($words), 'long' => self::groupByCount($long)];
+    }
+
+    // [字 => 次數] 轉為 [['count' => 次數, 'words' => [字...]], ...]，次數由多到少、同次數依字排序
+    private static function groupByCount(array $counts): array
+    {
+        ksort($counts);
+        arsort($counts, SORT_NUMERIC);
+        $groups = [];
+        foreach ($counts as $word => $count) {
+            $groups[$count]['count'] = $count;
+            $groups[$count]['words'][] = (string) $word;
+        }
+        return array_values($groups);
     }
 
     private static function groupSql(string $col): string

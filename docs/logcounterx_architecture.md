@@ -45,7 +45,7 @@ modules/logcounterx/
 ├── xoops_version.php          # 版本 4.0.0；樣板改 .tpl；tables / blocks / 選單宣告
 ├── header.php                 # require mainfile.php + autoloader
 ├── footer.php                 # 引入 XOOPS footer
-├── index.php                  # 前台入口：訪客報表（op：預設 = 報表）
+├── index.php                  # 前台入口：訪客報表（只有一個功能，不設 op）
 ├── admin/
 │   ├── header.php / footer.php# cp_header + TadTools 後台樣式
 │   ├── index.php              # 後台首頁：功能說明 + 攻擊紀錄（op：list / delete_attack_log）
@@ -126,9 +126,9 @@ modules/logcounterx/
 | `admin/config.php` | `general` / `save_general` | `Config` |
 | | `log` / `save_count`、`save_time_offset`、`save_robot`、`add_ignore_host`、`del_ignore_host`、`add_ignore_referer`、`del_ignore_referer`、`save_log` | `Config`、`Log::refreshIgnoreFlags()` |
 | | `report` / `save_report` | `Config` |
-| | `image` / `save_image` | `Config`（圖檔目錄白名單驗證） |
-| `admin/stats.php` | `browser`、`qwords` | `Report::browsers()`、`Report::queryWords()` |
-| `admin/rebuild.php` | `start`（POST）、`step`（分批續跑） | `Log::rebuild()` |
+| | `image` / `save_image_mode`、`save_image_dir`、`save_char_style` | `Config`（圖檔目錄限 `images/` 下含 0～9.gif 的子目錄） |
+| `admin/stats.php` | `browser`、`qwords` | `Report::userAgents()`、`Report::queryWords()` |
+| `admin/rebuild.php` | `start`（POST）、`step`（分批續跑，每批 POST + 新 token） | `Log::range()`、`Log::resetParsed()`、`Log::rebuildStep()` |
 
 - 所有 `save_*` / `add_*` / `del_*` / `delete_*`：限 POST + `Utility::xoops_security_check()`；表單用 `Utility::token_form()`；刪除確認用 `SweetAlert2` POST 模式。
 - `rebuild` 由 GET 改為 POST 啟動；續跑頁帶 token。

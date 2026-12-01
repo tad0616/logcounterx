@@ -1,39 +1,31 @@
 <?php
-/**
- * ****************************************************************************
- *
- * You may not change or alter any portion of this comment or credits
- * of supporting developers from this source code or any supporting source code
- * which is considered copyrighted (c) material of the original comment or credit authors.
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- *
- * @copyright  XOOPS Project     
- * @license    http://www.fsf.org/copyleft/gpl.html GNU public license
- * @package         
- * @author 	   		
- *
- * Version : $Id:
- * ****************************************************************************
- */
+use Xmf\Request;
+use XoopsModules\Logcounterx\Log;
+use XoopsModules\Tadtools\SweetAlert2;
+use XoopsModules\Tadtools\Utility;
 
-require_once '../../../include/cp_header.php';
-include 'header.php';
+$GLOBALS['xoopsOption']['template_main'] = 'logcounterx_admin.tpl';
+require_once __DIR__ . '/header.php';
 
+$op = Request::getString('op');
 
-include_once XOOPS_ROOT_PATH."/modules/" . $xoopsModule->getVar("dirname") . "/class/admin.php";
+switch ($op) {
+    case 'delete_attack_log':
+        if ('POST' !== Request::getMethod()) {
+            redirect_header('index.php', 3, _NOPERM);
+        }
+        Utility::xoops_security_check();
+        Log::deleteAttackLog();
+        header('location: index.php');
+        exit;
 
-$index_admin = new ModuleAdmin();
+    default:
+        $op = 'index_list';
+        $xoopsTpl->assign('attack_log', Log::attackLog());
+        $sweet = new SweetAlert2();
+        $sweet->setVar('method', 'post');
+        $sweet->render('delete_attack_log', 'index.php', ['op' => 'delete_attack_log', 'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken()]);
+        break;
+}
 
-$index_admin->addConfigLabel(_AM_XDIR_CONFIG_CHECK) ;
-$index_admin->addLineConfigLabel(_AM_XDIR_CONFIG_PHP, $xoopsModule->getInfo("min_php"), 'php') ;
-$index_admin->addLineConfigLabel(_AM_XDIR_CONFIG_XOOPS, $xoopsModule->getInfo("min_xoops"), 'xoops') ;
-	
-echo $index_admin->addNavigation('index.php') ;
-echo $index_admin->renderIndex();
-	
-
-include "footer.php";
-xoops_cp_footer();
-?>
+require_once __DIR__ . '/footer.php';

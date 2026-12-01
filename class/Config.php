@@ -2,6 +2,7 @@
 
 namespace XoopsModules\Logcounterx;
 
+use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 
 /**
@@ -54,6 +55,63 @@ class Config
     public const REPORT_KEYS = ['REP_R2', 'REP_QW', 'REP_OS', 'REP_BR', 'REP_RC', 'REP_DR', 'REP_WD', 'REP_TM', 'REP_HN', 'REP_UN', 'REP_RF', 'REP_PI', 'REP_LINK'];
 
     public const IGNORE_KEYS = ['IGNORE_HOST', 'IGNORE_REFERER'];
+
+    // 後台各表單可存的整數鍵
+    public const GENERAL_KEYS = ['SHOW_DAY', 'SHOW_YESTERDAY', 'SHOW_WEEK', 'SHOW_MONTH', 'SHOW_AVE', 'MAX_WIDTH', 'IP_INTERVAL', 'LOG_LIMIT'];
+    public const LOG_KEYS = ['NO_ROBOT_COUNT', 'NO_HOST_COUNT', 'USE_GET_HOST'];
+    public const ROWLIMIT_KEYS = ['REP_ROWLIMIT', 'REP_ROWLIMIT_USR', 'REP_ROWLIMIT_ADM'];
+
+    // 依 POST 存整數設定：只寫有送出且值有變的鍵
+    public static function saveInts(array $keys): void
+    {
+        $conf = self::all();
+        foreach ($keys as $key) {
+            if (!Request::hasVar($key, 'POST')) {
+                continue;
+            }
+            $value = Request::getInt($key, 0, 'POST');
+            if ((string) $value !== (string) ($conf[$key] ?? '')) {
+                self::set($key, $value);
+            }
+        }
+    }
+
+    // 計數器圖檔目錄：images/ 下含 0～9.gif 的子目錄 => 共同尺寸屬性（各張尺寸不一時為 0）
+    public static function imageDirs(): array
+    {
+        $base = XOOPS_ROOT_PATH . '/modules/logcounterx/images/';
+        $dirs = [];
+        foreach (glob($base . '*', GLOB_ONLYDIR) ?: [] as $path) {
+            $name = basename($path);
+            if (!self::validImageDir($name)) {
+                continue;
+            }
+            $width = $height = 0;
+            foreach (range(0, 9) as $i) {
+                [$w, $h] = getimagesize("$path/$i.gif") ?: [0, 0];
+                $width = (0 === $i || $w === $width) ? $w : -1;
+                $height = (0 === $i || $h === $height) ? $h : -1;
+            }
+            $dirs[$name] = ['width' => max(0, $width), 'height' => max(0, $height)];
+        }
+        ksort($dirs);
+        return $dirs;
+    }
+
+    // '' 代表 images/ 根目錄的預設圖檔
+    public static function validImageDir(string $dir): bool
+    {
+        if ('' !== $dir && !preg_match('/^[a-zA-Z0-9_\-]+$/', $dir)) {
+            return false;
+        }
+        $path = XOOPS_ROOT_PATH . '/modules/logcounterx/images/' . ('' === $dir ? '' : "$dir/");
+        foreach (range(0, 9) as $i) {
+            if (!is_file("$path$i.gif")) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     // 全部設定列 [[name, value], ...]（含多值的忽略清單）
     public static function rows(): array

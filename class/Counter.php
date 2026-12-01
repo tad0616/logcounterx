@@ -2,6 +2,7 @@
 
 namespace XoopsModules\Logcounterx;
 
+use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 
 /**
@@ -31,7 +32,7 @@ class Counter
         Log::recordAttack();
 
         // 切換佈景後清掉計數器區塊快取（區塊圖檔可能依佈景而異）
-        if (isset($_POST['xoops_theme_select'])) {
+        if (Request::hasVar('xoops_theme_select', 'POST')) {
             Tools::clearBlockCache();
         }
 

@@ -42,8 +42,8 @@ $modversion['onUpdate'] = 'include/onUpdate.php';
 
 $modversion['templates'][1]['file'] = 'report.html';
 $modversion['templates'][1]['description'] = 'Log Report';
-$modversion['templates'][2]['file'] = 'logcounterx_adm_main.html';
-$modversion['templates'][2]['description'] = 'logcounterx_adm_main.html';
+$modversion['templates'][2]['file'] = 'logcounterx_admin.tpl';
+$modversion['templates'][2]['description'] = 'Admin';
 
 $modversion['sqlfile']['mysql'] = "sql/mysql.sql";
 $modversion['tables'][0] = "logcounterx_ip";

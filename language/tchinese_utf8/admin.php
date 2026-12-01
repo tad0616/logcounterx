@@ -131,3 +131,25 @@ define("_AM_ACTION", "動作");
 define("_MD_AM_ADGS", "權限設定");
 define("_AM_ACTIVERIGHTS", "觀看權限");
 define("_AM_ACCESSRIGHTS", "寫入權限");
+
+// 4.0 後台
+define("_LCX_ADM_REBUILD_START", "開始重新建立");
+define("_LCX_ADM_REBUILD_NEXT", "繼續處理下一批");
+define("_LCX_ADM_REBUILD_PROGRESS", "資料更新中，請稍候……");
+define("_LCX_ADM_REBUILD_DONE", "LOG 重新建立完成");
+define("_LCX_ADM_REBUILD_BADPARAM", "參數錯誤，請重新開始");
+define("_LCX_ADM_ATTACK_TITLE", "XSS 攻擊偵測紀錄");
+define("_LCX_ADM_ATTACK_TIME", "時間");
+define("_LCX_ADM_ATTACK_REFERER", "參照網址");
+define("_LCX_ADM_ATTACK_HOST", "來源主機");
+define("_LCX_ADM_ATTACK_REQUEST", "請求內容");
+define("_LCX_ADM_ATTACK_DELETE", "刪除攻擊偵測紀錄檔");
+define("_LCX_ADM_STAT_COUNT", "次數");
+define("_LCX_ADM_STAT_LATEST", "最近日期");
+define("_LCX_ADM_STAT_UA", "USER_AGENT");
+define("_LCX_ADM_STAT_BROWSER", "瀏覽器");
+define("_LCX_ADM_STAT_OS", "作業系統");
+define("_LCX_ADM_STAT_WORD", "關鍵字");
+define("_LCX_ADM_STAT_LONG", "長字串");
+define("_LCX_ADM_IMG_DEFAULT", "預設圖檔");
+define("_LCX_ADM_DIGITMANIA", "更多數字圖檔請參考 <a href=\"http://www.digitmania.holowww.com/\" target=\"_blank\" rel=\"noopener\">Digit Mania</a>。");

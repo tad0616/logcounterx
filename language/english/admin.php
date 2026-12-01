@@ -113,4 +113,25 @@ define ("_LCX_ADM_CHKDB_Avg_row_length","Size/Rows");
 define ("_LCX_ADM_CHKDB_Data_free",	"Free Area");
 define ("_LCX_ADM_CHKDB_Update_time",	"Updated");
 define ("_LCX_ADM_CHKDB_OPTIMIZE_DESC",	"Optimize Table");
-?>
+// 4.0 admin
+define("_LCX_ADM_REBUILD_START", "Start Rebuilding");
+define("_LCX_ADM_REBUILD_NEXT", "Process Next Batch");
+define("_LCX_ADM_REBUILD_PROGRESS", "Updating Database... Wait a while.");
+define("_LCX_ADM_REBUILD_DONE", "End Of Job");
+define("_LCX_ADM_REBUILD_BADPARAM", "Invalid Parameter. Please start again.");
+define("_LCX_ADM_ATTACK_TITLE", "XSS Attack Checker Log");
+define("_LCX_ADM_ATTACK_TIME", "TIME");
+define("_LCX_ADM_ATTACK_REFERER", "REFERER");
+define("_LCX_ADM_ATTACK_HOST", "REMOTE HOST");
+define("_LCX_ADM_ATTACK_REQUEST", "REQUEST");
+define("_LCX_ADM_ATTACK_DELETE", "Delete Attack Check Log File");
+define("_LCX_ADM_STAT_COUNT", "Count");
+define("_LCX_ADM_STAT_LATEST", "Latest");
+define("_LCX_ADM_STAT_UA", "USER_AGENT");
+define("_LCX_ADM_STAT_BROWSER", "Browser");
+define("_LCX_ADM_STAT_OS", "OS");
+define("_LCX_ADM_STAT_WORD", "Word");
+define("_LCX_ADM_STAT_LONG", "Long Text");
+define("_LCX_ADM_IMG_DEFAULT", "Default");
+define("_LCX_ADM_DIGITMANIA", "Please, visit <a href=\"http://www.digitmania.holowww.com/\" target=\"_blank\" rel=\"noopener\">Digit Mania</a> : A collection of digit styles for use with HTML counters.");
+
