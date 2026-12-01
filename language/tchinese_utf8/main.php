@@ -22,4 +22,4 @@ define("_LCX_Wed",	"星期三");
 define("_LCX_Thu",	"星期四");
 define("_LCX_Fri",	"星期五");
 define("_LCX_Sat",	"星期六");
-?>
+define("_LCX_EXCEPT_SE", "（不含搜尋引擎）");

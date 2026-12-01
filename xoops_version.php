@@ -25,8 +25,8 @@
 // ------------------------------------------------------------------------- //
 
 $modversion['name'] = _LCX_MI_NAME;
-// $modversion['version']     = '2.75';
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '3.0.0-Stable' : '3.0';
+$modversion['version'] = '4.0.0';
+$modversion['module_status'] = 'Stable';
 $modversion['release_date'] = '2026/12/01';
 $modversion['description'] = _LCX_MI_DESC;
 $modversion['credits'] = "Taquino";
@@ -40,7 +40,7 @@ $modversion['onInstall'] = 'include/onInstall.php';
 $modversion['onUninstall'] = 'include/onUninstall.php';
 $modversion['onUpdate'] = 'include/onUpdate.php';
 
-$modversion['templates'][1]['file'] = 'report.html';
+$modversion['templates'][1]['file'] = 'logcounterx_index.tpl';
 $modversion['templates'][1]['description'] = 'Log Report';
 $modversion['templates'][2]['file'] = 'logcounterx_admin.tpl';
 $modversion['templates'][2]['description'] = 'Admin';
@@ -65,7 +65,7 @@ $modversion['blocks'][1]['file'] = "display.php";
 $modversion['blocks'][1]['name'] = _LCX_MI_CTR_NAME;
 $modversion['blocks'][1]['description'] = _LCX_MI_CTR_DESC;
 $modversion['blocks'][1]['show_func'] = "b_logcounterx_show_counter";
-$modversion['blocks'][1]['template'] = 'lcx_block_display.html';
+$modversion['blocks'][1]['template'] = 'logcounterx_block_display.tpl';
 $modversion['blocks'][1]['options'] = '';
 
 $modversion['blocks'][2]['file'] = "count_up.php";

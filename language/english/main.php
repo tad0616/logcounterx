@@ -24,4 +24,4 @@ define("_LCX_Wed",	"Wednesday");
 define("_LCX_Thu",	"Thursday");
 define("_LCX_Fri",	"Friday");
 define("_LCX_Sat",	"Saturday");
-?>
+define("_LCX_EXCEPT_SE", " (Except for Search-Engines)");

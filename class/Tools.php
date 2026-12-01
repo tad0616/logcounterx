@@ -24,12 +24,15 @@ class Tools
         return $xoopsDB->prefix('logcounterx_' . $name);
     }
 
-    // 計數變動後清掉計數器區塊快取
+    // 計數或設定變動後清掉本模組區塊的 Smarty 快取（區塊設了快取時間才有作用）
     public static function clearBlockCache(): void
     {
-        $files = glob(XOOPS_CACHE_PATH . '/blk_*lcx_block_display.html');
-        foreach ($files ?: [] as $f) {
-            @unlink($f);
+        if (!function_exists('xoops_template_clear_module_cache')) {
+            return;
+        }
+        $module = xoops_getHandler('module')->getByDirname('logcounterx');
+        if (is_object($module)) {
+            xoops_template_clear_module_cache((int) $module->getVar('mid'));
         }
     }
 }

@@ -21,7 +21,12 @@ class Update
         'admin/admin_header.php', 'admin/admin_footer.php', 'admin/genadm.php', 'admin/logadm.php', 'admin/repadm.php',
         'admin/imgslct.php', 'admin/uaos.php', 'admin/qwords.php', 'admin/main.php', 'class/admin.php',
         'templates/logcounterx_adm_main.html',
+        // 4.0 樣板改 .tpl
+        'templates/report.html', 'templates/blocks/lcx_block_display.html',
     ];
+
+    // 3.0 版樣板名稱：XOOPS 更新模組時不會刪除已不列在 xoops_version.php 的模組樣板
+    public const OBSOLETE_TEMPLATES = ['report.html', 'logcounterx_adm_main.html', 'lcx_block_display.html'];
 
     public const OBSOLETE_DIRS = ['language/tchinese'];
 
@@ -86,6 +91,7 @@ class Update
             Config::fillDefaults();
 
             self::removeObsoleteFiles();
+            self::removeObsoleteTemplates();
             Tools::clearBlockCache();
         } catch (\Exception $e) {
             $module->setErrors($e->getMessage());
@@ -158,6 +164,17 @@ class Update
                     is_file($f) && unlink($f);
                 }
                 @rmdir($base . $dir);
+            }
+        }
+    }
+
+    // 刪除舊樣板的資料庫紀錄（各樣板組）；舊編譯檔不會再被載入，不另清
+    private static function removeObsoleteTemplates(): void
+    {
+        $handler = xoops_getHandler('tplfile');
+        foreach ($handler->find(null, null, null, 'logcounterx') as $tpl) {
+            if (in_array($tpl->getVar('tpl_file'), self::OBSOLETE_TEMPLATES, true) && !$handler->delete($tpl)) {
+                throw new \Exception('Cannot delete template ' . $tpl->getVar('tpl_file'));
             }
         }
     }

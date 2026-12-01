@@ -13,6 +13,9 @@ class Report
     // 名稱顯示長度上限（mb_strwidth 寬度）
     public const SHORT_LENGTH = 64;
 
+    // 報表各段的樣板變數；無權限顯示的段落值為 null，樣板不必處理未定義變數
+    public const SECTIONS = ['ref_short', 'qword', 'os', 'browser', 'recent', 'record', 'weekday', 'hours', 'host', 'uname', 'referer', 'referer2', 'pathinfo'];
+
     /**
      * 報表樣板變數 名稱 => 值
      */
@@ -41,7 +44,7 @@ class Report
 
         $log = Tools::table('log');
         $cnt = Tools::table('count');
-        $vars = ['cfg' => $CONF];
+        $vars = ['cfg' => $CONF] + array_fill_keys(self::SECTIONS, null);
 
         $row = self::fetch('SELECT COUNT(recid) FROM ' . $log);
         $vars['log_count'] = $row[0] ?? 0;

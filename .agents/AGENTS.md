@@ -22,7 +22,7 @@
 ```text
 入口分發：admin/index.php（功能列表、攻擊紀錄）、admin/config.php（基本／詳細／報表／圖檔設定）、admin/stats.php（瀏覽器、搜尋字）、admin/rebuild.php、admin/about.php、admin/menu.php、index.php（前台報表）；後台共用 admin/header.php、admin/footer.php；安裝／升級：include/onInstall.php、onUpdate.php、onUninstall.php
 業務邏輯：class/Config.php（設定）、Counter.php（每頁計數、計數器區塊）、Log.php（記錄解析、忽略標記、攻擊紀錄檔）、Parser.php（UA／Referer 解析）、Report.php（報表）、Update.php（安裝升級）、Tools.php
-樣板：templates/logcounterx_admin.tpl（後台外框，依 `now_op` 引入 templates/op_{now_op}.tpl）、templates/report.html（前台，第 5 階段改 .tpl）、templates/blocks/lcx_block_display.html
+樣板：templates/logcounterx_admin.tpl（後台外框，依 `now_op` 引入 templates/op_{now_op}.tpl）、templates/logcounterx_index.tpl（前台報表，各段共用 templates/sub_report_section.tpl）、templates/blocks/logcounterx_block_display.tpl。op_*／sub_* 以檔案路徑引入，不登記在 xoops_version.php
 前端 JS：（無）
 語言包：language/english/admin.php, language/english/blocks.php, language/english/main.php, language/english/modinfo.php, language/tchinese_utf8/admin.php, language/tchinese_utf8/blocks.php, language/tchinese_utf8/main.php, language/tchinese_utf8/modinfo.php
 ```

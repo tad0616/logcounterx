@@ -10,7 +10,7 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 
-$xoopsOption['template_main'] = 'report.html';
+$xoopsOption['template_main'] = 'logcounterx_index.tpl';
 include XOOPS_ROOT_PATH . '/header.php';
 
 foreach (Report::build(Tools::userLevel()) as $name => $value) {

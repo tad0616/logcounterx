@@ -137,7 +137,7 @@ modules/logcounterx/
 - `install()`：建總計列、24 小時列、預設設定；設定計數觸發區塊顯示於所有頁面（現行 `lcx_install.php` 行為）。
 - `update()`：
   1. 補齊缺少的設定鍵（不覆蓋既有值）。（3.0 版寫入 `REP_ROWLIMIT_USER` 的 `UPDATE` 從未命中任何列，無舊資料需轉換。）
-  2. 刪除舊樣板紀錄（`report.html`、`logcounterx_adm_main.html`、`lcx_block_display.html`）及 `templates_c` 快取。
+  2. 刪除舊樣板紀錄（`report.html`、`logcounterx_adm_main.html`、`lcx_block_display.html`，各樣板組）：XOOPS 更新模組時不會刪除已不列在 `xoops_version.php` 的模組樣板。舊編譯檔不會再被載入，不另清。
   3. 刪除已移除的舊檔（第 2 階段刪掉的檔案若仍留在站上，避免被直接存取）。
   4. 保留 2.3／2.6 版的歷史遷移判斷，但 `$prev_version` 先正規化（2.7.4 可能傳入 `3.0.0-Stable` 字串）。
 - 所有 `queryF` 檢查回傳值；例外在 callback 內攔下並 `$module->setErrors()`、`return false`。
