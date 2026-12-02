@@ -182,6 +182,9 @@ class Log
         $file = self::attackLogFile();
         // ponytail: 只保留最新 64KB，避免訪客灌爆檔案；需要完整歷史時改成輪替檔
         $old = file_exists($file) ? (string) file_get_contents($file, false, null, 0, 65536) : '';
+        // 截到最後一個完整換行，不留被切斷的半列
+        $pos = strrpos($old, "\n");
+        $old = false === $pos ? '' : substr($old, 0, $pos + 1);
         $fields = [
             $_SERVER['HTTP_REFERER'] ?? '',
             $_SERVER['REMOTE_HOST'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''),

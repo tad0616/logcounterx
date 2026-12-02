@@ -242,7 +242,9 @@ class Report
         if (!preg_match('/^(http:\/\/|https:\/\/)([^\?]+)/', $name, $m1)) {
             return '';
         }
-        if (preg_match('/^(10\.[\d\.]*|172\.[\d\.]*|127\.[\d\.]*|192\.168\.[\d\.]*|169\.254\.[\d\.]*|[^\.\/]*)\//i', $m1[2])) {
+        // 取主機比對：無路徑、帶 port 的網址也要擋（不含 . 的主機名稱與 IPv6 一併排除）
+        $host = (string) parse_url($name, PHP_URL_HOST);
+        if (false === strpos($host, '.') || preg_match('/^(10|127|172)\.|^192\.168\.|^169\.254\./', $host)) {
             return '';
         }
         // 只用 ENT_QUOTES：編碼無效時回傳空字串，就不產生連結

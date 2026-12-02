@@ -13,8 +13,22 @@
 | MC-007 | 低／資安硬化 | `class/Log.php` `recordAttack()` | 攻擊紀錄 TSV 欄位未去除 Tab／換行、寫檔無鎖、主機欄空白 | 已修正但未驗證 | `cd8f96b`。後台顯示原已 `escape`，非 XSS。待以含換行的請求確認紀錄只佔一列 |
 | MC-008 | 低／相容性 | `language/tchinese_utf8/admin.php` | 以相對路徑引入未使用的 `admin_common.php`，依賴目前工作目錄 | 已修正但未驗證 | `cd8f96b` 移除並補 `XOOPS_ROOT_PATH` 防護。待開後台各頁確認無未定義常數 |
 | MC-009 | 低／防禦縱深 | `templates/op_config_image.tpl`、`class/Counter.php` `blockData()`、`blocks/*.php`、`class/Config.php` `addIgnore()`、`admin/config.php` `save_char_style` | `$current` 未跳脫；`theme_set` 空字串誤中根目錄圖檔；區塊缺 TadTools autoloader fallback；`varchar(254)` 寫入未截斷 | 已修正但未驗證 | `cd8f96b`。待後台圖檔設定、忽略清單輸入超長字串實測 |
+| MC-010 | 中／資料一致性 | `class/Counter.php` `count()` 當日計數 | 先 SELECT 再 INSERT `logcounterx_count`，換日瞬間兩個不同 IP 同時首次造訪時，後到者撞主鍵 `ymd`，例外中止時段統計與存取記錄寫入 | 已修正但未驗證 | 改單句 `INSERT … ON DUPLICATE KEY UPDATE`。暫存表實測同日兩次正確累加（cnt 2、robot 1）；並發情境未實測 |
+| MC-011 | 中／資料完整性 | `class/Counter.php` `count()` Referer／REQUEST_URI／UA | 無效 UTF-8 位元組（如 `%FF` 解碼後）在嚴格模式 INSERT 報 Error 1366，該筆記錄遺失且跳過超量清理（3.0 版既有） | 已修正但未驗證 | 寫入前 `mb_scrub(…, 'UTF-8')`。暫存表實測：原始 `\xFF\xFE` 重現 1366，清理後可寫入；頁面流程未實測 |
+| MC-012 | 低／防禦縱深 | `class/Report.php` `link()` | 內網過濾 regex 要求主機後接 `/`，無路徑或帶 port 的內網網址仍產生連結（網址文字本就顯示，僅影響是否成連結；3.0 版既有） | 已修正但未驗證 | 改用 `parse_url()` 取主機，排除私有網段、不含 `.` 的主機與 IPv6。php83 以 11 個案例驗證 `link()` 全符合 |
+| MC-013 | 低／規範 | `class/Counter.php` `count()` 補記帳號 UPDATE | `uname` 寫入 `logcounterx_log` 前未依欄寬截斷，違反 AGENTS.md 欄位長度規則 | 已修正但未驗證 | 加 `mb_substr(…, 0, 25)` |
+| MC-014 | 低／介面 | `class/Log.php` `recordAttack()` | 只保留前 64KB 時切在某列中間，後台最舊一列殘缺 | 已修正但未驗證 | 截到最後一個完整換行；php83 驗證截斷邏輯 |
 
 ## 稽核紀錄
+
+### 2026-12-01｜外部審查意見核對（Counter、Report、Config、Log）
+
+- 新發現：MC-010～MC-014。另一條「`REP_ROWLIMIT*` 存 0 時報表不加 LIMIT」經使用者決定維持 3.0 版「0 為不限」語意，不列項
+- 已修正：MC-010、MC-011、MC-013（`class/Counter.php`）、MC-012（`class/Report.php`）、MC-014（`class/Log.php`）
+- 已驗證：PHP 8.3／8.4／8.5 對三檔 `-l` 通過；`link()` 11 案例、`mb_scrub`、截斷邏輯以 php83 驗證；MC-010、MC-011 的 SQL 以 MariaDB 11.8 嚴格模式暫存表實測
+- 重新開啟：無
+- 未執行的驗證與原因：AGENTS.md 要求的 Counter 新舊 SQL 等價比對工具（mock DB）未找到，未執行；換日並發與實際頁面瀏覽未實測
+- 建議接手順序：MC-010 → MC-011 → 其餘
 
 ### 2026-12-01｜全模組（class、admin、blocks、include、templates、language、sql、xoops_version.php）
 

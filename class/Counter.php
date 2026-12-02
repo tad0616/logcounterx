@@ -41,15 +41,16 @@ class Counter
             return;
         }
 
-        $HttpReferer = isset($_SERVER['HTTP_REFERER']) ? urldecode($_SERVER['HTTP_REFERER']) : '';
+        // 清掉無效 UTF-8 位元組（如 %FF 解碼後），嚴格模式下 INSERT 才不會失敗
+        $HttpReferer = isset($_SERVER['HTTP_REFERER']) ? mb_scrub(urldecode($_SERVER['HTTP_REFERER']), 'UTF-8') : '';
         $RemoteAddr = $_SERVER['REMOTE_ADDR'] ?? '';
         $RemoteHost = $_SERVER['REMOTE_HOST'] ?? '';
         if ('' == $RemoteHost) {
             $RemoteHost = $RemoteAddr;
         }
         $slashedRH = $xoopsDB->escape($RemoteHost);
-        $PathInfo = $_SERVER['REQUEST_URI'] ?? '';
-        $UserAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        $PathInfo = mb_scrub($_SERVER['REQUEST_URI'] ?? '', 'UTF-8');
+        $UserAgent = mb_scrub($_SERVER['HTTP_USER_AGENT'] ?? '', 'UTF-8');
 
         $CONF = Config::all();
         $NowTime = time() + (int) ($CONF['TIME_OFFSET'] ?? 0) * 60 * 60;
@@ -76,7 +77,7 @@ class Counter
                 $row = $xoopsDB->fetchRow(self::select($sql));
                 // 3.0 版查無記錄時仍送出 "WHERE recid = "（語法錯誤），此處略過
                 if ($row && '' == $row[1]) {
-                    $UserName = $xoopsDB->escape($xoopsUser->uname());
+                    $UserName = $xoopsDB->escape(mb_substr($xoopsUser->uname(), 0, 25));
                     self::exec('UPDATE ' . $logTable . " SET uname='$UserName' WHERE recid = " . (int) $row[0]);
                 }
             }
@@ -103,12 +104,9 @@ class Counter
         if (0 != $CountUp) {
             // ponytail: 不在每次計數清區塊快取（每頁多一次查詢加快取目錄掃描）；區塊設了快取時間就依該時間更新，後台存檔時才清
             self::exec('UPDATE ' . $countTable . " SET cnt = (cnt + $CountUp), robot = (robot + $RobotCount) WHERE ymd = '" . self::TOTAL_YMD . "'");
-            $res = self::select('SELECT cnt FROM ' . $countTable . " WHERE ymd = '$NowDate'");
-            if (0 == $xoopsDB->getRowsNum($res)) {
-                self::exec('INSERT INTO ' . $countTable . " (ymd, cnt, robot) VALUES ('$NowDate', $CountUp, $RobotCount)");
-            } else {
-                self::exec('UPDATE ' . $countTable . " SET cnt = (cnt + $CountUp), robot = (robot + $RobotCount) WHERE ymd = '$NowDate'");
-            }
+            // 單句完成：當日第一筆兩個請求同時進來時，先查後 INSERT 會撞主鍵而中止後續計數與記錄
+            self::exec('INSERT INTO ' . $countTable . " (ymd, cnt, robot) VALUES ('$NowDate', $CountUp, $RobotCount)"
+                . " ON DUPLICATE KEY UPDATE cnt = (cnt + $CountUp), robot = (robot + $RobotCount)");
             self::exec('UPDATE ' . Tools::table('hours') . " SET cnt = (cnt + $CountUp), robot = (robot + $RobotCount) WHERE hour = '$NowHour'");
         }
         $total = self::total();
