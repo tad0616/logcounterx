@@ -15,4 +15,5 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 xoops_cp_header();
 
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm' . ($_SESSION['bootstrap'] ?? '') . '.css');
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/fontawesome6/css/all.min.css');
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/logcounterx/css/admin.css');

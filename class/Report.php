@@ -51,6 +51,8 @@ class Report
 
         $row = self::fetch('SELECT COUNT(recid) FROM ' . $log);
         $vars['log_count'] = $row[0] ?? 0;
+        $vars['log_count_formatted'] = number_format((int) $vars['log_count']);
+        $vars['total_count'] = number_format(Counter::total());
         $row = self::fetch('SELECT MAX(accday) AS LDAY, MIN(accday) AS SDAY FROM ' . $log . '  WHERE igflag = 0');
         $vars['lastday'] = $row[0] ?? null;
         $vars['strtday'] = $row[1] ?? null;
@@ -86,7 +88,7 @@ class Report
             $names = [_LCX_Sun, _LCX_Mon, _LCX_Tue, _LCX_Wed, _LCX_Thu, _LCX_Fri, _LCX_Sat];
             $data = [];
             for ($i = 0; $i < 7; $i++) {
-                $data[$i] = ['Width' => 0, 'Count' => 0, 'FormattedCount' => 0, 'Percent' => 0];
+                $data[$i] = ['Width' => 0, 'BarPercent' => 0, 'Count' => 0, 'FormattedCount' => 0, 'Percent' => 0];
                 foreach ($temp as $t) {
                     if (isset($t['Name']) && $t['Name'] == (string) $i) {
                         $data[$i] = $t;
@@ -121,6 +123,8 @@ class Report
         if ($can('REP_PI')) {
             $vars['pathinfo'] = ['Title' => _LCX_BY_PI, 'Data' => self::logData(self::groupSql('path_info'), $limit, (int) ($width / 5), $CONF)];
         }
+
+        $vars['dashboard'] = self::dashboardData($vars, $CONF, (int) $vars['log_count']);
 
         return $vars;
     }
@@ -230,6 +234,7 @@ class Report
         if ($MaxCount > 0) {
             foreach ($data as $i => $d) {
                 $data[$i]['Width'] = ceil($imgw * $d['Count'] / $MaxCount);
+                $data[$i]['BarPercent'] = (int) round($d['Count'] * 100 / $MaxCount);
                 $data[$i]['Percent'] = round($d['Count'] * 100 / $SumCount);
             }
         }
@@ -282,18 +287,30 @@ class Report
         global $xoopsDB;
         $res = $xoopsDB->query($sql, $limit) or Utility::web_error($sql);
         $data = [];
+        $max = $max ?: 1;
         while ($row = $xoopsDB->fetchRow($res)) {
             $count = (int) $row[1];
             $robot = (int) $row[2];
+            $noRobot = max(0, $count - $robot);
+            $noRobotPct = (int) round($noRobot * 100 / $max);
+            $robotPct = (int) round($robot * 100 / $max);
+            if ($noRobotPct + $robotPct > 100) {
+                $robotPct = max(0, 100 - $noRobotPct);
+            }
             $data[] = [
-                'Name'           => htmlspecialchars((string) $row[0]),
-                'Count'          => $count,
-                'FormattedCount' => number_format($count),
-                'Robot'          => $robot,
-                'NoRobot'        => $count - $robot,
-                'Width'          => ceil($width * $count / $max),
-                'RobotWidth'     => ceil($width * $robot / $max),
-                'NoRobotWidth'   => ceil($width * ($count - $robot) / $max),
+                'Name'             => htmlspecialchars((string) $row[0]),
+                'Count'            => $count,
+                'FormattedCount'   => number_format($count),
+                'Robot'            => $robot,
+                'NoRobot'          => $noRobot,
+                'FormattedRobot'   => number_format($robot),
+                'FormattedNoRobot' => number_format($noRobot),
+                'Width'            => ceil($width * $count / $max),
+                'RobotWidth'       => ceil($width * $robot / $max),
+                'NoRobotWidth'     => ceil($width * $noRobot / $max),
+                'BarPercent'       => (int) round($count * 100 / $max),
+                'NoRobotPercent'   => $noRobotPct,
+                'RobotPercent'     => $robotPct,
             ];
         }
         return $data;
@@ -304,7 +321,18 @@ class Report
         global $xoopsDB;
         $data = [];
         for ($i = 0; $i < 24; $i++) {
-            $data[$i] = ['Name' => sprintf('%02d', $i), 'Count' => 0, 'FormattedCount' => 0, 'Robot' => 0, 'NoRobot' => 0];
+            $data[$i] = [
+                'Name'             => sprintf('%02d', $i),
+                'Count'            => 0,
+                'FormattedCount'   => 0,
+                'Robot'            => 0,
+                'NoRobot'          => 0,
+                'FormattedRobot'   => '0',
+                'FormattedNoRobot' => '0',
+                'BarPercent'       => 0,
+                'NoRobotPercent'   => 0,
+                'RobotPercent'     => 0,
+            ];
         }
         $sum = $max = 0;
         $sql = 'SELECT hour AS H, cnt AS C, robot AS R, 1 AS DUMMY FROM ' . Tools::table('hours') . ' ORDER BY hour';
@@ -316,20 +344,31 @@ class Report
             }
             $count = (int) $row[1];
             $robot = (int) $row[2];
+            $noRobot = max(0, $count - $robot);
             $data[$i]['Count'] = $count;
             $data[$i]['FormattedCount'] = number_format($count);
             $data[$i]['Robot'] = $robot;
-            $data[$i]['NoRobot'] = $count - $robot;
+            $data[$i]['NoRobot'] = $noRobot;
+            $data[$i]['FormattedRobot'] = number_format($robot);
+            $data[$i]['FormattedNoRobot'] = number_format($noRobot);
             $sum += $count;
             $max = max($max, $count);
         }
         $sum = $sum ?: 1;
         $max = $max ?: 1;
         for ($i = 0; $i < 24; $i++) {
+            $noRobotPct = (int) round($data[$i]['NoRobot'] * 100 / $max);
+            $robotPct = (int) round($data[$i]['Robot'] * 100 / $max);
+            if ($noRobotPct + $robotPct > 100) {
+                $robotPct = max(0, 100 - $noRobotPct);
+            }
             $data[$i]['Percent'] = round($data[$i]['Count'] * 100 / $sum);
             $data[$i]['Width'] = ceil($width * $data[$i]['Count'] / $max);
             $data[$i]['RobotWidth'] = ceil($width * $data[$i]['Robot'] / $max);
-            $data[$i]['NoRobotWidth'] = ceil($width * ($data[$i]['Count'] - $data[$i]['Robot']) / $max);
+            $data[$i]['NoRobotWidth'] = ceil($width * $data[$i]['NoRobot'] / $max);
+            $data[$i]['BarPercent'] = (int) round($data[$i]['Count'] * 100 / $max);
+            $data[$i]['NoRobotPercent'] = $noRobotPct;
+            $data[$i]['RobotPercent'] = $robotPct;
         }
         return $data;
     }
@@ -356,5 +395,460 @@ class Report
             ];
         }
         return $data;
+    }
+
+    /**
+     * 儀表板四層摘要：圓環指標、Overview 總覽格、環境圖示磚、近日流量 SVG 曲線圖
+     */
+    private static function dashboardData(array $vars, array $CONF, int $storedLogs): array
+    {
+        $cntTable = Tools::table('count');
+        $logTable = Tools::table('log');
+        $nowtime = time() + (int) ($CONF['TIME_OFFSET'] ?? 0) * 3600;
+        $noRobot = !empty($CONF['NO_ROBOT_COUNT']);
+
+        $totalRow = self::fetch("SELECT cnt, robot FROM $cntTable WHERE (ymd = '1111-11-11') OR (ymd = '1111/11/11')");
+        $totalCnt = (int) ($totalRow[0] ?? 0);
+        $totalRobot = (int) ($totalRow[1] ?? 0);
+        $totalHuman = $noRobot ? $totalCnt : max(0, $totalCnt - $totalRobot);
+
+        $todayRow = self::fetch("SELECT cnt FROM $cntTable WHERE ymd = '" . date('Y-m-d', $nowtime) . "'");
+        $todayCnt = (int) ($todayRow[0] ?? 0);
+
+        $ydayRow = self::fetch("SELECT cnt FROM $cntTable WHERE ymd = '" . date('Y-m-d', $nowtime - 86400) . "'");
+        $yesterdayCnt = (int) ($ydayRow[0] ?? 0);
+
+        $weekRow = self::fetch("SELECT SUM(cnt) FROM $cntTable WHERE ymd >= '" . date('Y-m-d', $nowtime - 86400 * (int) date('w', $nowtime)) . "'");
+        $weekCnt = (int) ($weekRow[0] ?? 0);
+
+        $monthRow = self::fetch("SELECT SUM(cnt) FROM $cntTable WHERE (ymd LIKE '" . date('Y-m-%', $nowtime) . "') OR (ymd LIKE '" . date('Y/m/%', $nowtime) . "')");
+        $monthCnt = (int) ($monthRow[0] ?? 0);
+
+        $aggRow = self::fetch("SELECT COUNT(ymd), SUM(cnt), MAX(cnt) FROM $cntTable WHERE ymd > '1111-11-11'");
+        $days = (int) ($aggRow[0] ?? 0);
+        $sumDaysCnt = (int) ($aggRow[1] ?? 0);
+        $peakCnt = (int) ($aggRow[2] ?? 0);
+        $avgCnt = ($days > 0 && $sumDaysCnt > 0) ? (int) ceil($sumDaysCnt / $days) : 0;
+
+        $validRow = self::fetch("SELECT COUNT(recid) FROM $logTable WHERE igflag = 0");
+        $validLogs = (int) ($validRow[0] ?? 0);
+
+        // 第 1 層：4 張圓環進度卡
+        $humanPct = $totalCnt > 0 ? min(100, (int) round($totalHuman * 100 / $totalCnt)) : 0;
+        $peakRef = $peakCnt > 0 ? $peakCnt : $avgCnt;
+        $todayPct = ($todayCnt > 0 && $peakRef > 0) ? min(100, (int) round($todayCnt * 100 / $peakRef)) : 0;
+
+        $logLimit = (int) ($CONF['LOG_LIMIT'] ?? 0);
+        if ($logLimit > 0) {
+            $ring3 = [
+                'title'   => _LCX_RING_LOG,
+                'percent' => min(100, (int) round($storedLogs * 100 / $logLimit)),
+                'accent'  => number_format($storedLogs),
+                'rest'    => '/ ' . number_format($logLimit),
+                'sub'     => '',
+            ];
+        } else {
+            $ring3 = [
+                'title'   => _LCX_RING_LOG_VALID,
+                'percent' => $storedLogs > 0 ? min(100, (int) round($validLogs * 100 / $storedLogs)) : 0,
+                'accent'  => number_format($validLogs),
+                'rest'    => '/ ' . number_format($storedLogs),
+                'sub'     => '',
+            ];
+        }
+
+        // 第 4 環依權限順延，不暴露未授權區段
+        $ring4 = [
+            'title'   => _LCX_OV_MONTH,
+            'percent' => $totalCnt > 0 ? min(100, (int) round($monthCnt * 100 / $totalCnt)) : 0,
+            'accent'  => number_format($monthCnt),
+            'rest'    => '/ ' . number_format($totalCnt),
+            'sub'     => _LCX_OV_TOTAL,
+        ];
+        if (!empty($vars['browser']['Data'][0])) {
+            $top = $vars['browser']['Data'][0];
+            $sum = array_sum(array_column($vars['browser']['Data'], 'Count'));
+            $ring4 = [
+                'title'   => $vars['browser']['Title'],
+                'percent' => min(100, (int) ($top['Percent'] ?? 0)),
+                'accent'  => $top['FormattedCount'],
+                'rest'    => '/ ' . number_format($sum),
+                'sub'     => $top['ShortName'],
+            ];
+        } elseif (!empty($vars['os']['Data'][0])) {
+            $top = $vars['os']['Data'][0];
+            $sum = array_sum(array_column($vars['os']['Data'], 'Count'));
+            $ring4 = [
+                'title'   => $vars['os']['Title'],
+                'percent' => min(100, (int) ($top['Percent'] ?? 0)),
+                'accent'  => $top['FormattedCount'],
+                'rest'    => '/ ' . number_format($sum),
+                'sub'     => $top['ShortName'],
+            ];
+        } elseif (!empty($vars['hours']['Data'])) {
+            $peakHour = self::maxCountItem($vars['hours']['Data']);
+            if ($peakHour && $peakHour['Count'] > 0) {
+                $sum = array_sum(array_column($vars['hours']['Data'], 'Count'));
+                $ring4 = [
+                    'title'   => _LCX_OV_PEAK_HOUR,
+                    'percent' => min(100, (int) ($peakHour['Percent'] ?? 0)),
+                    'accent'  => $peakHour['FormattedCount'],
+                    'rest'    => '/ ' . number_format($sum),
+                    'sub'     => $peakHour['Name'] . ':00',
+                ];
+            }
+        }
+
+        $rings = [
+            [
+                'title'   => _LCX_RING_HUMAN,
+                'percent' => $humanPct,
+                'accent'  => number_format($totalHuman),
+                'rest'    => '/ ' . number_format($totalCnt),
+                'sub'     => '',
+            ],
+            [
+                'title'   => _LCX_RING_TODAY,
+                'percent' => $todayPct,
+                'accent'  => number_format($todayCnt),
+                'rest'    => '/ ' . number_format($peakRef),
+                'sub'     => '',
+            ],
+            $ring3,
+            $ring4,
+        ];
+
+        // 第 2 層：Overview 指標格
+        $periodStr = (!empty($vars['strtday']) || !empty($vars['lastday']))
+            ? (($vars['strtday'] ?? '') . ' → ' . ($vars['lastday'] ?? ''))
+            : '-';
+
+        $overview = [
+            [
+                'icon'            => 'fa-solid fa-users',
+                'title'           => _LCX_OV_VISITS,
+                'primary_label'   => _LCX_OV_TODAY,
+                'primary_value'   => number_format($todayCnt),
+                'secondary_label' => _LCX_OV_YESTERDAY,
+                'secondary_value' => number_format($yesterdayCnt),
+                'footer_label'    => _LCX_OV_TOTAL,
+                'footer_value'    => number_format($totalCnt),
+            ],
+            [
+                'icon'            => 'fa-regular fa-calendar-days',
+                'title'           => _LCX_OV_PERIOD,
+                'primary_label'   => _LCX_OV_WEEK,
+                'primary_value'   => number_format($weekCnt),
+                'secondary_label' => _LCX_OV_MONTH,
+                'secondary_value' => number_format($monthCnt),
+                'footer_label'    => _LCX_OV_AVE,
+                'footer_value'    => number_format($avgCnt),
+            ],
+            [
+                'icon'            => 'fa-solid fa-database',
+                'title'           => _LCX_OV_LOGS,
+                'primary_label'   => _LCX_OV_VALID,
+                'primary_value'   => number_format($validLogs),
+                'secondary_label' => _LCX_OV_STORED,
+                'secondary_value' => number_format($storedLogs),
+                'footer_label'    => _LCX_PERIOD,
+                'footer_value'    => $periodStr,
+            ],
+        ];
+
+        if (!empty($vars['record']['Data'][0])) {
+            $topRec = $vars['record']['Data'][0];
+            $overview[] = [
+                'icon'            => 'fa-solid fa-trophy',
+                'title'           => _LCX_OV_PEAK_DAY,
+                'primary_label'   => $topRec['Name'],
+                'primary_value'   => $topRec['FormattedCount'],
+                'secondary_label' => _LCX_HUMAN,
+                'secondary_value' => $topRec['FormattedNoRobot'] ?? $topRec['FormattedCount'],
+                'footer_label'    => _LCX_ROBOT,
+                'footer_value'    => $noRobot ? '0' : ($topRec['FormattedRobot'] ?? '0'),
+            ];
+        }
+
+        if (!empty($vars['hours']['Data'])) {
+            $peakHour = self::maxCountItem($vars['hours']['Data']);
+            if ($peakHour && $peakHour['Count'] > 0) {
+                $overview[] = [
+                    'icon'            => 'fa-regular fa-clock',
+                    'title'           => _LCX_OV_PEAK_HOUR,
+                    'primary_label'   => $peakHour['Name'] . ':00',
+                    'primary_value'   => $peakHour['FormattedCount'],
+                    'secondary_label' => _LCX_RATIO_COL,
+                    'secondary_value' => ($peakHour['Percent'] ?? 0) . '%',
+                    'footer_label'    => _LCX_HUMAN,
+                    'footer_value'    => $peakHour['FormattedNoRobot'] ?? $peakHour['FormattedCount'],
+                ];
+            }
+        }
+
+        if (!empty($vars['ref_short']['Data'][0])) {
+            $topRef = $vars['ref_short']['Data'][0];
+            $overview[] = [
+                'icon'            => 'fa-solid fa-share-nodes',
+                'title'           => _LCX_OV_TOP_REF,
+                'primary_label'   => $topRef['ShortName'],
+                'primary_value'   => $topRef['FormattedCount'],
+                'secondary_label' => _LCX_RATIO_COL,
+                'secondary_value' => ($topRef['Percent'] ?? 0) . '%',
+                'footer_label'    => _LCX_OV_SOURCES,
+                'footer_value'    => (string) count($vars['ref_short']['Data']),
+            ];
+        }
+
+        // 第 3 層左卡：訪客環境（OS + 瀏覽器品牌圖示磚）
+        $clients = null;
+        if (!empty($vars['os']) || !empty($vars['browser'])) {
+            $clients = ['groups' => []];
+            foreach (['os', 'browser'] as $group) {
+                if (empty($vars[$group])) {
+                    continue;
+                }
+                $items = [];
+                foreach ($vars[$group]['Data'] as $row) {
+                    $row['Icon'] = self::clientBrandIcon((string) ($row['RowName'] ?? ''), $group);
+                    $items[] = $row;
+                }
+                $clients['groups'][] = [
+                    'key'      => $group,
+                    'title'    => $vars[$group]['Title'],
+                    'top'      => array_slice($items, 0, 6),
+                    'items'    => $items,
+                    'has_more' => count($items) > 6,
+                ];
+            }
+        }
+
+        // 第 3 層右卡：近日每日流量趨勢（純 SVG 曲線面積圖）
+        $recentChart = null;
+        if (!empty($vars['recent'])) {
+            $recentChart = self::buildRecentAreaChart($vars['recent']['Data'], $noRobot);
+            $recentChart['title'] = $vars['recent']['Title'];
+        }
+
+        return [
+            'rings'        => $rings,
+            'overview'     => $overview,
+            'clients'      => $clients,
+            'recent_chart' => $recentChart,
+        ];
+    }
+
+    private static function maxCountItem(array $items): ?array
+    {
+        $best = null;
+        foreach ($items as $item) {
+            if (null === $best || ($item['Count'] ?? 0) > ($best['Count'] ?? 0)) {
+                $best = $item;
+            }
+        }
+        return $best;
+    }
+
+    private static function clientBrandIcon(string $name, string $group): string
+    {
+        $n = strtolower($name);
+        if (str_contains($n, 'robot') || str_contains($n, 'bot') || str_contains($n, 'crawler') || str_contains($n, 'spider')) {
+            return 'fa-solid fa-robot';
+        }
+        if ('os' === $group) {
+            if (str_contains($n, 'win')) {
+                return 'fa-brands fa-windows';
+            }
+            if (str_contains($n, 'mac') || str_contains($n, 'ios') || str_contains($n, 'iphone') || str_contains($n, 'ipad') || str_contains($n, 'apple')) {
+                return 'fa-brands fa-apple';
+            }
+            if (str_contains($n, 'android')) {
+                return 'fa-brands fa-android';
+            }
+            if (str_contains($n, 'ubuntu')) {
+                return 'fa-brands fa-ubuntu';
+            }
+            if (str_contains($n, 'fedora')) {
+                return 'fa-brands fa-fedora';
+            }
+            if (str_contains($n, 'linux') || str_contains($n, 'unix') || str_contains($n, 'bsd')) {
+                return 'fa-brands fa-linux';
+            }
+            return 'fa-solid fa-desktop';
+        }
+        if (str_contains($n, 'edge') || str_contains($n, 'edg')) {
+            return 'fa-brands fa-edge';
+        }
+        if (str_contains($n, 'chrome') || str_contains($n, 'crios')) {
+            return 'fa-brands fa-chrome';
+        }
+        if (str_contains($n, 'firefox') || str_contains($n, 'fxios')) {
+            return 'fa-brands fa-firefox-browser';
+        }
+        if (str_contains($n, 'safari')) {
+            return 'fa-brands fa-safari';
+        }
+        if (str_contains($n, 'opera') || str_contains($n, 'opr')) {
+            return 'fa-brands fa-opera';
+        }
+        if (str_contains($n, 'msie') || str_contains($n, 'explorer') || str_contains($n, 'trident')) {
+            return 'fa-brands fa-internet-explorer';
+        }
+        return 'fa-solid fa-globe';
+    }
+
+    private static function buildRecentAreaChart(array $rows, bool $noRobot): array
+    {
+        if (empty($rows)) {
+            return ['has_data' => false, 'no_robot' => $noRobot];
+        }
+
+        // recent 原為日期由新到舊，曲線圖依時間由舊到新排列（最多 30 日）
+        $chronological = array_reverse($rows);
+        if (count($chronological) > 30) {
+            $chronological = array_slice($chronological, -30);
+        }
+
+        $sumTotal = $sumHuman = $sumRobot = $maxVal = $maxTotal = 0;
+        foreach ($chronological as $r) {
+            $cnt = (int) ($r['Count'] ?? 0);
+            $hum = $noRobot ? $cnt : (int) ($r['NoRobot'] ?? 0);
+            $rob = $noRobot ? 0 : (int) ($r['Robot'] ?? 0);
+            $sumTotal += $cnt;
+            $sumHuman += $hum;
+            $sumRobot += $rob;
+            $maxTotal = max($maxTotal, $cnt);
+            $maxVal = max($maxVal, $hum, $rob);
+        }
+        $n = count($chronological);
+        $avgDay = $n > 0 ? (int) round($sumTotal / $n) : 0;
+
+        // 計算整齊的 Y 軸上限（4 等分）
+        if ($maxVal <= 4) {
+            $yMax = 4;
+        } else {
+            $rawStep = $maxVal / 4;
+            $mag = 10 ** floor(log10($rawStep));
+            $norm = $rawStep / $mag;
+            $niceNorm = 10.0;
+            foreach ([1.0, 2.0, 2.5, 5.0, 10.0] as $candidate) {
+                if ($norm <= $candidate) {
+                    $niceNorm = $candidate;
+                    break;
+                }
+            }
+            $yMax = max(4, (int) ceil($niceNorm * $mag * 4));
+        }
+
+        $left = 48.0;
+        $right = 584.0;
+        $top = 18.0;
+        $bottom = 184.0;
+        $plotW = $right - $left;
+        $plotH = $bottom - $top;
+
+        $ticks = [];
+        for ($i = 0; $i <= 4; $i++) {
+            $val = (int) round($yMax * $i / 4);
+            $ticks[] = [
+                'y'     => round($bottom - $plotH * $i / 4, 1),
+                'label' => number_format($val),
+            ];
+        }
+
+        $points = [];
+        $humanCoords = [];
+        $robotCoords = [];
+        foreach ($chronological as $idx => $r) {
+            $x = (1 === $n)
+                ? round(($left + $right) / 2, 1)
+                : round($left + $plotW * $idx / ($n - 1), 1);
+            $cnt = (int) ($r['Count'] ?? 0);
+            $hum = $noRobot ? $cnt : (int) ($r['NoRobot'] ?? 0);
+            $rob = $noRobot ? 0 : (int) ($r['Robot'] ?? 0);
+            $yHum = round($bottom - ($hum / $yMax) * $plotH, 1);
+            $yRob = round($bottom - ($rob / $yMax) * $plotH, 1);
+            $dateStr = (string) ($r['Name'] ?? '');
+            $shortDate = strlen($dateStr) >= 10 ? substr($dateStr, 5) : $dateStr;
+
+            $points[] = [
+                'date'       => $dateStr,
+                'short_date' => $shortDate,
+                'x'          => $x,
+                'y_human'    => $yHum,
+                'y_robot'    => $yRob,
+                'human'      => number_format($hum),
+                'robot'      => number_format($rob),
+                'total'      => number_format($cnt),
+            ];
+            $humanCoords[] = [$x, $yHum];
+            $robotCoords[] = [$x, $yRob];
+        }
+
+        $humanLine = self::smoothSvgPath($humanCoords);
+        $humanArea = '';
+        if ('' !== $humanLine) {
+            $firstX = $humanCoords[0][0];
+            $lastX = $humanCoords[$n - 1][0];
+            $humanArea = $humanLine . " L {$lastX} {$bottom} L {$firstX} {$bottom} Z";
+        }
+        $robotLine = (!$noRobot && $sumRobot > 0) ? self::smoothSvgPath($robotCoords) : '';
+
+        // X 軸標籤最多取 6 個避免重疊
+        $xLabels = [];
+        if ($n <= 6) {
+            foreach ($points as $pt) {
+                $xLabels[] = ['x' => $pt['x'], 'label' => $pt['short_date']];
+            }
+        } else {
+            $picked = [];
+            for ($k = 0; $k < 6; $k++) {
+                $idx = (int) round($k * ($n - 1) / 5);
+                if (!isset($picked[$idx])) {
+                    $picked[$idx] = true;
+                    $xLabels[] = ['x' => $points[$idx]['x'], 'label' => $points[$idx]['short_date']];
+                }
+            }
+        }
+
+        return [
+            'has_data'       => true,
+            'no_robot'       => $noRobot,
+            'has_robot_line' => '' !== $robotLine,
+            'bottom'         => $bottom,
+            'left'           => $left,
+            'right'          => $right,
+            'summary'        => [
+                'human' => number_format($sumHuman),
+                'robot' => number_format($sumRobot),
+                'max'   => number_format($maxTotal),
+                'avg'   => number_format($avgDay),
+                'days'  => $n,
+            ],
+            'ticks'          => $ticks,
+            'x_labels'       => $xLabels,
+            'points'         => $points,
+            'human_line'     => $humanLine,
+            'human_area'     => $humanArea,
+            'robot_line'     => $robotLine,
+            'table_rows'     => $rows,
+        ];
+    }
+
+    // 水平切線三次貝茲曲線：平滑且保證不超出上下界
+    private static function smoothSvgPath(array $coords): string
+    {
+        $n = count($coords);
+        if ($n < 2) {
+            return '';
+        }
+        $d = 'M ' . $coords[0][0] . ' ' . $coords[0][1];
+        for ($i = 1; $i < $n; $i++) {
+            [$x0, $y0] = $coords[$i - 1];
+            [$x1, $y1] = $coords[$i];
+            $mx = round(($x0 + $x1) / 2, 1);
+            $d .= " C {$mx} {$y0}, {$mx} {$y1}, {$x1} {$y1}";
+        }
+        return $d;
     }
 }

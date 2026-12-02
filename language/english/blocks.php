@@ -8,5 +8,6 @@ define("_LCX_BLK_YESTERDAY",	"Yesterday : ");
 define("_LCX_BLK_WEEK",		"This Week : ");
 define("_LCX_BLK_MONTH",	"This Month : ");
 define("_LCX_BLK_AVE",		"Average : ");
+define("_LCX_BLK_REPORT",	"Access Log Report");
 
 ?>

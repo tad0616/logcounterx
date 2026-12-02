@@ -1,0 +1,967 @@
+@charset "UTF-8";
+/**
+ * LogCounterX 4.0 前台專屬樣式（區塊與儀表板報表）
+ * 不綁死 Bootstrap / Tailwind class，透過 CSS 變數與 Container Queries 適應佈景
+ */
+
+:root {
+    --lcx-primary: var(--bs-primary, #1f5f8b);
+    --lcx-primary-soft: color-mix(in srgb, var(--lcx-primary) 12%, transparent);
+    --lcx-ink: #111827;
+    --lcx-text-accent: #0b3d6b;
+    --lcx-robot: #5b6778;
+    --lcx-canvas: var(--bs-tertiary-bg, #f4f6f9);
+    --lcx-surface: var(--bs-tertiary-bg, rgba(15, 23, 42, 0.04));
+    --lcx-card-bg: var(--bs-body-bg, #ffffff);
+    --lcx-border: var(--bs-border-color, rgba(15, 23, 42, 0.12));
+    --lcx-ring-track: color-mix(in srgb, currentColor 11%, transparent);
+    --lcx-muted: #374151;
+    --lcx-focus: #0b3d6b;
+    --lcx-radius: 10px;
+    --lcx-radius-sm: 6px;
+    --lcx-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.lcx-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.lcx-report a:focus-visible,
+.lcx-report summary:focus-visible,
+.lcx-counter a:focus-visible {
+    outline: 3px solid var(--lcx-focus);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   計數器區塊 (.lcx-counter)
+   ========================================================================== */
+
+.lcx-counter {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: inherit;
+}
+
+.lcx-counter-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    margin-bottom: 0.5rem;
+    background-color: var(--lcx-surface);
+    border: 1px solid var(--lcx-border);
+    border-radius: var(--lcx-radius);
+}
+
+.lcx-counter-hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.lcx-counter-hero-label i {
+    color: var(--lcx-primary);
+}
+
+.lcx-counter-hero-val {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--lcx-text-accent);
+    line-height: 1.2;
+}
+
+.lcx-counter-list {
+    margin: 0;
+    padding: 0;
+}
+
+.lcx-counter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.375rem 0.25rem;
+    border-bottom: 1px solid var(--lcx-border);
+}
+
+.lcx-counter-item:last-child {
+    border-bottom: 0;
+}
+
+.lcx-counter-item dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-weight: 400;
+    color: var(--lcx-muted);
+}
+
+.lcx-counter-item dt i {
+    width: 1em;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.lcx-counter-item dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.lcx-counter-digits {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    vertical-align: middle;
+}
+
+.lcx-counter-digits img {
+    display: block;
+}
+
+.lcx-counter-footer {
+    margin-top: 0.5rem;
+    padding-top: 0.375rem;
+    border-top: 1px solid var(--lcx-border);
+    text-align: right;
+}
+
+.lcx-counter-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--lcx-muted);
+    text-decoration: none;
+    border-radius: var(--lcx-radius-sm);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.lcx-counter-more:hover,
+.lcx-counter-more:focus-visible {
+    color: var(--lcx-text-accent);
+    background-color: var(--lcx-primary-soft);
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   前台儀表板報表頁 (.lcx-report)
+   ========================================================================== */
+
+.lcx-report {
+    container-type: inline-size;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--lcx-ink);
+    background-color: var(--lcx-canvas);
+    border-radius: 12px;
+    padding: 1.125rem;
+    margin: 0 auto 2rem;
+}
+
+.lcx-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.lcx-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.lcx-title i {
+    color: var(--lcx-primary);
+}
+
+.lcx-site-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    background-color: var(--lcx-card-bg);
+    border: 1px solid var(--lcx-border);
+    border-radius: 999px;
+}
+
+.lcx-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.125rem;
+}
+
+.lcx-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: inherit;
+    background-color: var(--lcx-card-bg);
+    border: 1px solid var(--lcx-border);
+    border-radius: var(--lcx-radius-sm);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.lcx-nav-link i {
+    color: var(--lcx-primary);
+}
+
+.lcx-nav-link:hover,
+.lcx-nav-link:focus-visible {
+    color: var(--lcx-text-accent);
+    border-color: var(--lcx-text-accent);
+    background-color: var(--lcx-primary-soft);
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   第 1 層：4 張圓環進度卡 (.lcx-rings)
+   ========================================================================== */
+
+.lcx-rings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+@container (min-width: 520px) {
+    .lcx-rings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 860px) {
+    .lcx-rings {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.lcx-ring-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background-color: var(--lcx-card-bg);
+    border: 1px solid var(--lcx-border);
+    border-radius: var(--lcx-radius);
+    box-shadow: var(--lcx-shadow);
+    padding: 1.125rem 1rem 1rem;
+    min-width: 0;
+}
+
+.lcx-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--lcx-primary) calc(var(--lcx-pct, 0) * 1%),
+        var(--lcx-ring-track) 0
+    );
+    display: grid;
+    place-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.lcx-ring-inner {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background-color: var(--lcx-card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: inherit;
+}
+
+.lcx-ring-meta {
+    width: 100%;
+    text-align: left;
+}
+
+.lcx-ring-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--lcx-muted);
+    margin-bottom: 0.15rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lcx-ring-val {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.lcx-ring-accent {
+    font-weight: 700;
+    color: var(--lcx-text-accent);
+}
+
+.lcx-ring-rest {
+    color: var(--lcx-muted);
+    margin-left: 0.25rem;
+}
+
+.lcx-ring-sub {
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   第 2 層：Overview 總覽卡片 (.lcx-overview)
+   ========================================================================== */
+
+.lcx-overview-card {
+    background-color: var(--lcx-card-bg);
+    border: 1px solid var(--lcx-border);
+    border-radius: var(--lcx-radius);
+    box-shadow: var(--lcx-shadow);
+    padding: 1rem 1.125rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 4.5rem;
+}
+
+.lcx-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+}
+
+@container (min-width: 520px) {
+    .lcx-overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 820px) {
+    .lcx-overview-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.lcx-ov-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--lcx-border);
+    border-radius: 8px;
+    background-color: var(--lcx-card-bg);
+    min-width: 0;
+}
+
+.lcx-ov-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.lcx-ov-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.lcx-ov-head i {
+    color: var(--lcx-primary);
+    font-size: 1rem;
+}
+
+.lcx-ov-nums {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.9375rem;
+}
+
+.lcx-ov-primary {
+    font-weight: 600;
+    color: var(--lcx-text-accent);
+    overflow-wrap: anywhere;
+}
+
+.lcx-ov-secondary {
+    color: var(--lcx-muted);
+    font-size: 0.875rem;
+}
+
+.lcx-ov-footer {
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   第 3 層：左右核心區（環境圖示磚 + 流量趨勢曲線圖）
+   ========================================================================== */
+
+.lcx-feature-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+@container (min-width: 820px) {
+    .lcx-feature-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+    }
+}
+
+.lcx-client-group + .lcx-client-group {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--lcx-border);
+}
+
+.lcx-client-subtitle {
+    margin: 0 0 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--lcx-muted);
+}
+
+.lcx-client-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+}
+
+@container (min-width: 520px) {
+    .lcx-client-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.lcx-client-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--lcx-border);
+    border-radius: 8px;
+    background-color: var(--lcx-surface);
+    min-width: 0;
+}
+
+.lcx-client-icon {
+    font-size: 1.625rem;
+    color: var(--lcx-primary);
+    line-height: 1.2;
+}
+
+.lcx-client-name {
+    width: 100%;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lcx-client-stat {
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+}
+
+/* 流量面積折線圖 */
+.lcx-chart-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    margin-bottom: 0.75rem;
+    background-color: var(--lcx-surface);
+    border-radius: 8px;
+}
+
+@container (min-width: 520px) {
+    .lcx-chart-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.lcx-chart-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+}
+
+.lcx-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.lcx-dot--human {
+    background-color: var(--lcx-primary);
+}
+
+.lcx-dot--robot {
+    background-color: var(--lcx-robot);
+}
+
+.lcx-chart-stat-val {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: inherit;
+    margin-top: 0.15rem;
+}
+
+.lcx-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+}
+
+.lcx-svg-chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.lcx-svg-gridline {
+    stroke: var(--lcx-border);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+}
+
+.lcx-svg-axis {
+    stroke: var(--lcx-border);
+    stroke-width: 1;
+}
+
+.lcx-svg-label {
+    fill: var(--lcx-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.lcx-svg-area-human {
+    fill: var(--lcx-primary);
+    opacity: 0.16;
+}
+
+.lcx-svg-line-human {
+    fill: none;
+    stroke: var(--lcx-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lcx-svg-line-robot {
+    fill: none;
+    stroke: var(--lcx-robot);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lcx-svg-pt-human {
+    fill: var(--lcx-card-bg);
+    stroke: var(--lcx-primary);
+    stroke-width: 2;
+}
+
+.lcx-svg-pt-robot {
+    fill: var(--lcx-card-bg);
+    stroke: var(--lcx-robot);
+    stroke-width: 1.75;
+}
+
+/* ==========================================================================
+   第 4 層：詳細報表卡片網格 (.lcx-grid)
+   ========================================================================== */
+
+.lcx-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+@container (min-width: 780px) {
+    .lcx-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.lcx-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--lcx-card-bg);
+    border: 1px solid var(--lcx-border);
+    border-radius: var(--lcx-radius);
+    box-shadow: var(--lcx-shadow);
+    padding: 1rem 1.125rem;
+    scroll-margin-top: 4.5rem;
+    min-width: 0;
+}
+
+.lcx-card--full {
+    grid-column: 1 / -1;
+}
+
+.lcx-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--lcx-border);
+}
+
+.lcx-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.lcx-card-title i {
+    color: var(--lcx-primary);
+}
+
+.lcx-card-note {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--lcx-muted);
+}
+
+.lcx-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+}
+
+.lcx-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.lcx-legend-swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.lcx-legend-swatch--human {
+    background-color: var(--lcx-primary);
+}
+
+.lcx-legend-swatch--robot {
+    background-color: var(--lcx-robot);
+}
+
+.lcx-empty {
+    margin: 0.5rem 0;
+    color: var(--lcx-muted);
+    font-size: 0.9375rem;
+}
+
+/* ==========================================================================
+   報表數據列與純 CSS 進度條
+   ========================================================================== */
+
+.lcx-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lcx-row {
+    display: grid;
+    grid-template-columns: minmax(110px, 38%) minmax(60px, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--lcx-border);
+}
+
+.lcx-row:last-child {
+    border-bottom: 0;
+}
+
+.lcx-row--list {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media (max-width: 575.98px) {
+    .lcx-row:not(.lcx-row--list) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .lcx-row:not(.lcx-row--list) .lcx-bar-track {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+}
+
+.lcx-row-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.lcx-row-name a {
+    display: inline-block;
+    padding: 0.25rem 0;
+    color: var(--lcx-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lcx-row-name a:hover,
+.lcx-row-name a:focus-visible {
+    opacity: 0.9;
+}
+
+.lcx-row-val {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.lcx-row-pct {
+    font-weight: 400;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    margin-left: 0.25rem;
+}
+
+.lcx-bar-track {
+    display: flex;
+    align-items: stretch;
+    height: 8px;
+    background-color: var(--lcx-surface);
+    border-radius: var(--lcx-radius-sm);
+    overflow: hidden;
+    min-width: 48px;
+}
+
+.lcx-bar-human {
+    background-color: var(--lcx-primary);
+    height: 100%;
+    transition: width 0.2s ease;
+}
+
+.lcx-bar-robot {
+    background-color: var(--lcx-robot);
+    height: 100%;
+    transition: width 0.2s ease;
+}
+
+/* ==========================================================================
+   24 小時純 CSS 垂直柱狀圖
+   ========================================================================== */
+
+.lcx-hours-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.lcx-hours-grid {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(26px, 1fr));
+    gap: 4px;
+    min-width: 680px;
+    align-items: end;
+}
+
+.lcx-hour-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.lcx-hour-track {
+    width: 100%;
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background-color: var(--lcx-surface);
+    border-radius: var(--lcx-radius-sm);
+    overflow: hidden;
+    padding: 0 2px;
+}
+
+.lcx-hour-col:hover .lcx-hour-track,
+.lcx-hour-col:focus-within .lcx-hour-track {
+    background-color: var(--lcx-primary-soft);
+}
+
+.lcx-hour-seg-robot {
+    width: 100%;
+    background-color: var(--lcx-robot);
+    border-radius: 2px 2px 0 0;
+}
+
+.lcx-hour-seg-human {
+    width: 100%;
+    background-color: var(--lcx-primary);
+}
+
+.lcx-hour-label {
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    line-height: 1.1;
+}
+
+.lcx-hour-val {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: inherit;
+    line-height: 1.15;
+}
+
+/* 原生折疊明細表 */
+.lcx-details {
+    margin-top: 0.875rem;
+    border-top: 1px solid var(--lcx-border);
+    padding-top: 0.625rem;
+}
+
+.lcx-details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--lcx-text-accent);
+    cursor: pointer;
+    border-radius: var(--lcx-radius-sm);
+}
+
+.lcx-details summary:hover,
+.lcx-details summary:focus-visible {
+    background-color: var(--lcx-primary-soft);
+}
+
+.lcx-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+}
+
+.lcx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+
+.lcx-table caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+    padding-bottom: 0.35rem;
+}
+
+.lcx-table th,
+.lcx-table td {
+    padding: 0.45rem 0.625rem;
+    border-bottom: 1px solid var(--lcx-border);
+    text-align: left;
+}
+
+.lcx-table th {
+    font-weight: 600;
+    background-color: var(--lcx-surface);
+}
+
+.lcx-table tbody th {
+    font-weight: 500;
+    background-color: transparent;
+}
+
+.lcx-table .lcx-col-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* 頁尾署名 */
+.lcx-credit {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--lcx-muted);
+}
+
+.lcx-credit a {
+    display: inline-block;
+    padding: 0.5rem 0.75rem;
+    color: var(--lcx-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    border-radius: var(--lcx-radius-sm);
+}
+
+.lcx-credit a:hover,
+.lcx-credit a:focus-visible {
+    color: var(--lcx-text-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lcx-counter-more,
+    .lcx-nav-link,
+    .lcx-bar-human,
+    .lcx-bar-robot {
+        transition: none;
+    }
+}

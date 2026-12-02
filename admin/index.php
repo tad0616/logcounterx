@@ -1,5 +1,7 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Logcounterx\Config;
+use XoopsModules\Logcounterx\Counter;
 use XoopsModules\Logcounterx\Log;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
@@ -26,7 +28,16 @@ switch ($op) {
 
     default:
         $op = 'index_list';
-        $xoopsTpl->assign('attack_log', Log::attackLog());
+        $attackLog = Log::attackLog();
+        [, , $logTotal] = Log::range();
+        $conf = Config::all();
+        $xoopsTpl->assign('attack_log', $attackLog);
+        $xoopsTpl->assign('summary', [
+            'total_count'  => number_format(Counter::total()),
+            'log_total'    => number_format($logTotal),
+            'log_limit'    => (int) ($conf['LOG_LIMIT'] ?? 0),
+            'attack_count' => count($attackLog),
+        ]);
         $sweet = new SweetAlert2();
         $sweet->setVar('method', 'post');
         $sweet->render('delete_attack_log', 'index.php', ['op' => 'delete_attack_log', 'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken()]);

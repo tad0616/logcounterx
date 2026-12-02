@@ -13,6 +13,10 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 $xoopsOption['template_main'] = 'logcounterx_index.tpl';
 include XOOPS_ROOT_PATH . '/header.php';
 
+if (isset($xoTheme) && is_object($xoTheme)) {
+    $xoTheme->addStylesheet(XOOPS_URL . '/modules/logcounterx/css/module.css');
+}
+
 foreach (Report::build(Tools::userLevel()) as $name => $value) {
     $xoopsTpl->assign($name, $value);
 }

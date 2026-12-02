@@ -183,25 +183,33 @@ class Counter
         $table = Tools::table('count');
         $items = [];
         if (!empty($CONF['SHOW_DAY'])) {
-            $items[] = [_LCX_BLK_DAY, "SELECT cnt FROM $table WHERE ymd = '" . date('Y-m-d', $nowtime) . "'"];
+            $items[] = ['day', _LCX_BLK_DAY, "SELECT cnt FROM $table WHERE ymd = '" . date('Y-m-d', $nowtime) . "'"];
         }
         if (!empty($CONF['SHOW_YESTERDAY'])) {
-            $items[] = [_LCX_BLK_YESTERDAY, "SELECT cnt FROM $table WHERE ymd = '" . date('Y-m-d', $nowtime - 86400) . "'"];
+            $items[] = ['yesterday', _LCX_BLK_YESTERDAY, "SELECT cnt FROM $table WHERE ymd = '" . date('Y-m-d', $nowtime - 86400) . "'"];
         }
         if (!empty($CONF['SHOW_WEEK'])) {
-            $items[] = [_LCX_BLK_WEEK, "SELECT sum(cnt) as CNT FROM $table WHERE ymd >= '" . date('Y-m-d', $nowtime - 86400 * (int) date('w', $nowtime)) . "'"];
+            $items[] = ['week', _LCX_BLK_WEEK, "SELECT sum(cnt) as CNT FROM $table WHERE ymd >= '" . date('Y-m-d', $nowtime - 86400 * (int) date('w', $nowtime)) . "'"];
         }
         if (!empty($CONF['SHOW_MONTH'])) {
-            $items[] = [_LCX_BLK_MONTH, "SELECT sum(cnt) as CNT FROM $table WHERE (ymd like '" . date('Y-m-%', $nowtime) . "') OR (ymd like '" . date('Y/m/%', $nowtime) . "')"];
+            $items[] = ['month', _LCX_BLK_MONTH, "SELECT sum(cnt) as CNT FROM $table WHERE (ymd like '" . date('Y-m-%', $nowtime) . "') OR (ymd like '" . date('Y/m/%', $nowtime) . "')"];
         }
-        $items[] = [_LCX_BLK_TOTAL, "SELECT cnt FROM $table WHERE (ymd = '1111-11-11') OR (ymd = '1111/11/11')"];
+        $items[] = ['total', _LCX_BLK_TOTAL, "SELECT cnt FROM $table WHERE (ymd = '1111-11-11') OR (ymd = '1111/11/11')"];
 
         global $xoopsDB;
+        $cleanLabel = static fn (string $t): string => trim((string) (preg_replace('/[\s:：]+$/u', '', $t) ?? $t));
         $block['counts'] = [];
-        foreach ($items as [$title, $sql]) {
+        foreach ($items as [$key, $title, $sql]) {
             $row = $xoopsDB->fetchRow(self::select($sql));
             $cnt = $row ? $row[0] : null;
-            $block['counts'][] = ['count' => $cnt, 'title' => $title, 'digits' => self::digits($cnt)];
+            $block['counts'][] = [
+                'key'             => $key,
+                'count'           => $cnt,
+                'formatted_count' => null !== $cnt ? number_format((int) $cnt) : '',
+                'title'           => $title,
+                'label'           => $cleanLabel($title),
+                'digits'          => self::digits($cnt),
+            ];
         }
 
         if (!empty($CONF['SHOW_AVE'])) {
@@ -209,7 +217,14 @@ class Counter
             [$days, $cnt] = $row ?: [0, 0];
             if (0 != $days && 0 != $cnt) {
                 $cnt = ceil($cnt / $days);
-                $block['counts'][] = ['count' => $cnt, 'title' => _LCX_BLK_AVE, 'digits' => self::digits($cnt)];
+                $block['counts'][] = [
+                    'key'             => 'ave',
+                    'count'           => $cnt,
+                    'formatted_count' => number_format((int) $cnt),
+                    'title'           => _LCX_BLK_AVE,
+                    'label'           => $cleanLabel(_LCX_BLK_AVE),
+                    'digits'          => self::digits($cnt),
+                ];
             }
         }
 
